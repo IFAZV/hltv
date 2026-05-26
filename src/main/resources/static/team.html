@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<base href="/hltv/" />
+<title>战队列表 - CS 赛事数据</title>
+<link rel="stylesheet" href="css/style.css" />
+<style>
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 18px;
+    margin-top: 20px;
+  }
+  .team-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 20px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    text-decoration: none;
+    color: inherit;
+  }
+  .team-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+  }
+  .team-card-logo {
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+    background: transparent;
+    flex-shrink: 0;
+  }
+  .team-card-logo-placeholder {
+    width: 56px;
+    height: 56px;
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3em;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .team-card-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .team-card-name {
+    font-size: 1.05em;
+    font-weight: 700;
+    color: #1a1a2e;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .team-card-points {
+    font-size: 0.85em;
+    color: #3498db;
+    margin-top: 4px;
+  }
+  .team-card-rank {
+    font-size: 1.4em;
+    font-weight: 800;
+    color: #f39c12;
+    flex-shrink: 0;
+    min-width: 36px;
+    text-align: center;
+  }
+  .team-card-rank.top1 { color: #ffd700; }
+  .team-card-rank.top2 { color: #bdc3c7; }
+  .team-card-rank.top3 { color: #e67e22; }
+  .page-title {
+    font-size: 1.6em;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .page-subtitle {
+    color: #7f8c8d;
+    font-size: 0.9em;
+    margin-bottom: 6px;
+  }
+
+  /* 加载 / 错误 / 空状态 */
+  .status-message {
+    text-align: center;
+    padding: 60px 20px;
+    color: #7f8c8d;
+    font-size: 1em;
+  }
+  .status-message.error {
+    color: #e74c3c;
+  }
+  .spinner {
+    display: inline-block;
+    width: 32px;
+    height: 32px;
+    border: 3px solid rgba(255,255,255,0.15);
+    border-top-color: #3498db;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin-bottom: 12px;
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* 响应式 */
+  @media (max-width: 600px) {
+    .team-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header class="fade">
+  <h1 class="gradient-text">CS 赛事数据</h1>
+  <nav>
+    <ul>
+      <li><a href="/hltv/">首页</a></li>
+      <li><a href="#">比赛</a></li>
+      <li><a href="/hltv/team" class="active">战队</a></li>
+      <li><a href="/hltv/player">选手</a></li>
+      <li><a href="#">赛事</a></li>
+    </ul>
+  </nav>
+</header>
+
+<div class="container">
+
+  <section class="fade">
+    <div class="page-title">全部战队</div>
+    <div class="page-subtitle" id="team-count">加载中...</div>
+  </section>
+
+  <!-- 加载状态 -->
+  <div id="loading" class="status-message fade">
+    <div class="spinner"></div>
+    <div>正在加载战队数据...</div>
+  </div>
+
+  <!-- 错误状态 -->
+  <div id="error" class="status-message error fade" style="display:none;">
+    <div>⚠ 数据加载失败</div>
+    <div style="margin-top:8px;font-size:0.85em;">请检查网络连接后刷新页面重试</div>
+  </div>
+
+  <!-- 空数据状态 -->
+  <div id="empty" class="status-message fade" style="display:none;">
+    <div>暂无战队数据</div>
+  </div>
+
+  <!-- 战队卡片网格 -->
+  <div class="team-grid fade" id="team-grid"></div>
+
+</div>
+
+<footer>
+  <p>CS 赛事数据展示 &copy; 2023 - 数据仅供参考</p>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  var API_URL = '/hltv/api/team/list';
+
+  var loadingEl = document.getElementById('loading');
+  var errorEl   = document.getElementById('error');
+  var emptyEl   = document.getElementById('empty');
+  var gridEl    = document.getElementById('team-grid');
+  var countEl   = document.getElementById('team-count');
+
+  /**
+   * HTML 转义，防止 XSS
+   */
+  function escapeHtml(str) {
+    var div = document.createElement('div');
+    div.appendChild(document.createTextNode(str));
+    return div.innerHTML;
+  }
+
+  /**
+   * 获取排名对应的 CSS 修饰类
+   */
+  function rankClass(rank) {
+    if (rank === 1) return ' top1';
+    if (rank === 2) return ' top2';
+    if (rank === 3) return ' top3';
+    return '';
+  }
+
+  /**
+   * 构建单个战队卡片 DOM
+   */
+  function buildCard(team, rank) {
+    var a = document.createElement('a');
+    a.className = 'team-card frosted';
+    a.href = '/hltv/team/' + team.tid;
+
+    var logoSrc = team.logoUrl || '';
+    var logoHtml = logoSrc
+      ? '<img class="team-card-logo" src="' + escapeHtml(logoSrc) + '" alt="' + escapeHtml(team.tname) + '" loading="lazy" onerror="var p=document.createElement(\'div\');p.className=\'team-card-logo-placeholder\';p.textContent=this.alt.charAt(0).toUpperCase();this.replaceWith(p);" />'
+      : '<div class="team-card-logo-placeholder">' + escapeHtml(team.tname.charAt(0).toUpperCase()) + '</div>';
+
+    a.innerHTML =
+      '<span class="team-card-rank' + rankClass(rank) + '">#' + rank + '</span>' +
+      logoHtml +
+      '<div class="team-card-info">' +
+        '<div class="team-card-name">' + escapeHtml(team.tname) + '</div>' +
+        '<div class="team-card-points">' + team.point + ' 积分</div>' +
+      '</div>';
+
+    return a;
+  }
+
+  /**
+   * 渲染战队列表
+   */
+  function render(teams) {
+    loadingEl.style.display = 'none';
+
+    if (!teams || teams.length === 0) {
+      emptyEl.style.display = 'block';
+      countEl.textContent = '共 0 支战队';
+      return;
+    }
+
+    countEl.textContent = '共 ' + teams.length + ' 支战队';
+
+    var fragment = document.createDocumentFragment();
+    teams.forEach(function (team, idx) {
+      fragment.appendChild(buildCard(team, idx + 1));
+    });
+    gridEl.appendChild(fragment);
+  }
+
+  /**
+   * 显示错误状态
+   */
+  function showError() {
+    loadingEl.style.display = 'none';
+    errorEl.style.display = 'block';
+    countEl.textContent = '加载失败';
+  }
+
+  /**
+   * 发起 API 请求
+   */
+  function load() {
+    fetch(API_URL)
+      .then(function (res) {
+        if (!res.ok) {
+          throw new Error('HTTP ' + res.status);
+        }
+        return res.json();
+      })
+      .then(function (result) { return result.data; })
+      .then(render)
+      .catch(function (err) {
+        console.error('战队数据加载失败:', err);
+        showError();
+      });
+  }
+
+  load();
+})();
+</script>
+
+</body>
+</html>

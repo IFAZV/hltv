@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="me.zzyrdcwh.hltv.dao.TeamMapper">
+
+    <sql id="insertFields">
+        tname, point, logo_url
+    </sql>
+
+    <sql id="selectFields">
+        tid, tname, point, logo_url
+    </sql>
+
+    <insert id="insertTeam" parameterType="Team" useGeneratedKeys="true" keyProperty="tid" keyColumn="tid">
+        insert into team (<include refid="insertFields"></include>)
+        values(#{tname}, #{point}, #{logoUrl})
+    </insert>
+
+    <select id="selectTeamByTid" resultType="Team">
+        select <include refid="selectFields"></include>
+        from team
+        where tid = #{tId}
+    </select>
+
+    <select id="selectTeamByTname" resultType="Team">
+        select <include refid="selectFields"></include>
+        from team
+        where tname = #{tname}
+    </select>
+
+    <update id="updatePointByTid">
+        update team set point = #{point} where tid = #{tid}
+    </update>
+
+    <update id="updatePointByTname">
+        update team set point = #{point} where tname = #{tname}
+    </update>
+
+    <select id="selectAllTeams" resultType="Team">
+        select <include refid="selectFields"></include>
+        from team
+        order by point desc
+    </select>
+
+</mapper>

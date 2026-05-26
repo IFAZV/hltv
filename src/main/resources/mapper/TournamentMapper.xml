@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="me.zzyrdcwh.hltv.dao.TournamentMapper">
+
+    <sql id="insertFields">
+        tournament_name,start_time,end_time,team_num,location,series,[type],status
+    </sql>
+
+    <sql id="selectFields">
+        tournament_id,tournament_name,start_time,end_time,team_num,location,series,[type],status
+    </sql>
+
+    <insert id="insertTournament" parameterType="Tournament" useGeneratedKeys="true" keyProperty="tournamentId" keyColumn="tournament_id">
+        insert into tournament(<include refid="insertFields"></include>)
+        values(#{tournamentName}, #{startTime}, #{endTime}, #{teamNum}, #{location}, #{series}, #{type}, #{status})
+    </insert>
+
+    <select id="selectTournamentByTournamentId" resultType="Tournament">
+        select <include refid="selectFields"></include>
+        from tournament
+        where tournament_id = #{tournamentId}
+    </select>
+
+    <select id="selectTournamentByTournamentSeries" resultType="Tournament">
+        select <include refid="selectFields"></include>
+        from tournament
+        where series = #{series}
+        order by status,start_time desc
+        OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
+    </select>
+
+    <update id="updateStatusByTournamentId">
+        update tournament set status = #{status} where tournament_id = #{tournamentId}
+    </update>
+
+    <update id="updateEndTimeByTournamentId">
+        update tournament set end_time = #{endTime} where tournament_id = #{tournamentId}
+    </update>
+
+</mapper>

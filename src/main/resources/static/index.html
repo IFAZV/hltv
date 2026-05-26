@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<base href="/hltv/" />
+<title>CS 赛事数据展示</title>
+<link rel="stylesheet" href="css/style.css" />
+<style>
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+</style>
+</head>
+<body>
+<header id="site-header"></header>
+
+<div class="container">
+  <!-- 英雄区域 -->
+  <section class="hero fade">
+    <h2 class="gradient-text">全球顶级CS赛事数据</h2>
+    <p>实时追踪职业比赛、战队排名与选手表现，提供最全面的CS赛事数据分析</p>
+  </section>
+
+  <!-- 近期比赛 -->
+  <section class="matches fade">
+    <h2 class="section-title">近期比赛</h2>
+    <div class="matches-grid">
+      <div class="match-card frosted">
+        <div class="match-header">
+          <span>IEM 科隆 2023</span>
+          <span>BO3</span>
+        </div>
+        <div class="teams">
+          <div class="team">
+            <img src="https://img-cdn.hltv.org/team/logo/4608-nGSUzWby2cG8WnJCzD6l4H.png?ixlib=java-2.1.0&s=3f4b5e0e3f0b5b5e5e5e5e5e5e5e5e5e" alt="Natus Vincere" class="team-logo">
+            <div class="team-name">Natus Vincere</div>
+          </div>
+          <div class="vs">VS</div>
+          <div class="team">
+            <img src="https://img-cdn.hltv.org/team/logo/4869-jj6x5N2Hw6wT3pKJ3q3q3q.png?ixlib=java-2.1.0&s=3f4b5e0e3f0b5b5e5e5e5e5e5e5e5e5e" alt="FaZe Clan" class="team-logo">
+            <div class="team-name">FaZe Clan</div>
+          </div>
+        </div>
+        <div class="score">
+          <div class="team-score">2</div>
+          <div class="team-score">1</div>
+        </div>
+        <div class="match-footer">
+          <span>决赛</span>
+          <span>2023-07-30</span>
+        </div>
+      </div>
+      
+      <div class="match-card frosted">
+        <div class="match-header">
+          <span>BLAST Premier 春季决赛</span>
+          <span>BO3</span>
+        </div>
+        <div class="teams">
+          <div class="team">
+            <img src="https://img-cdn.hltv.org/team/logo/5752-5hD5Q5Q5Q5Q5Q5Q5Q5Q5Q5.png?ixlib=java-2.1.0&s=3f4b5e0e3f0b5b5e5e5e5e5e5e5e5e5e" alt="Team Vitality" class="team-logo">
+            <div class="team-name">Team Vitality</div>
+          </div>
+          <div class="vs">VS</div>
+          <div class="team">
+            <img src="https://img-cdn.hltv.org/team/logo/8297-5hD5Q5Q5Q5Q5Q5Q5Q5Q5Q5.png?ixlib=java-2.1.0&s=3f4b5e0e3f0b5b5e5e5e5e5e5e5e5e5e" alt="G2 Esports" class="team-logo">
+            <div class="team-name">G2 Esports</div>
+          </div>
+        </div>
+        <div class="score">
+          <div class="team-score">2</div>
+          <div class="team-score">0</div>
+        </div>
+        <div class="match-footer">
+          <span>半决赛</span>
+          <span>2023-06-18</span>
+        </div>
+      </div>
+      
+      <div class="match-card frosted">
+        <div class="match-header">
+          <span>IEM 达拉斯 2023</span>
+          <span>BO3</span>
+        </div>
+        <div class="teams">
+          <div class="team">
+            <img src="https://img-cdn.hltv.org/team/logo/9565-jj6x5N2Hw6wT3pKJ3q3q3q.png?ixlib=java-2.1.0&s=3f4b5e0e3f0b5b5e5e5e5e5e5e5e5e5e" alt="ENCE" class="team-logo">
+            <div class="team-name">ENCE</div>
+          </div>
+          <div class="vs">VS</div>
+          <div class="team">
+            <img src="https://img-cdn.hltv.org/team/logo/6665-5hD5Q5Q5Q5Q5Q5Q5Q5Q5Q5.png?ixlib=java-2.1.0&s=3f4b5e0e3f0b5b5e5e5e5e5e5e5e5e5e" alt="MOUZ" class="team-logo">
+            <div class="team-name">MOUZ</div>
+          </div>
+        </div>
+        <div class="score">
+          <div class="team-score">1</div>
+          <div class="team-score">2</div>
+        </div>
+        <div class="match-footer">
+          <span>四分之一决赛</span>
+          <span>2023-05-28</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 战队排名 -->
+  <section class="team-rankings fade">
+    <h2 class="section-title">战队排名</h2>
+
+    <!-- 加载状态 -->
+    <div id="rank-loading" style="text-align:center;padding:30px;color:#7f8c8d;">
+      <div style="display:inline-block;width:24px;height:24px;border:2px solid rgba(0,0,0,0.1);border-top-color:#3498db;border-radius:50%;animation:spin 0.8s linear infinite;margin-bottom:8px;"></div>
+      <div style="font-size:0.85rem;">正在加载排名数据...</div>
+    </div>
+
+    <!-- 错误状态 -->
+    <div id="rank-error" style="display:none;text-align:center;padding:30px;color:#e74c3c;">
+      <div>⚠ 排名数据加载失败</div>
+    </div>
+
+    <!-- 空数据状态 -->
+    <div id="rank-empty" style="display:none;text-align:center;padding:30px;color:#7f8c8d;">
+      <div>暂无战队数据</div>
+    </div>
+
+    <!-- 排名表格 -->
+    <div id="rank-table-wrapper" class="frosted" style="display:none;">
+      <table class="ranking-table">
+        <thead>
+          <tr>
+            <th class="rank">#</th>
+            <th>战队</th>
+            <th>积分</th>
+          </tr>
+        </thead>
+        <tbody id="rank-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 选手排名 -->
+  <section class="player-stats fade">
+    <h2 class="section-title">选手排名</h2>
+    <div class="frosted">
+      <table class="player-ranking-table">
+        <thead>
+          <tr>
+            <th class="rank">#</th>
+            <th>选手</th>
+            <th>Rating</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="rank">1</td>
+            <td class="player-cell">
+              <img src="https://img-cdn.hltv.org/playerbodyshot/qZqSeX5TR1Tju0cqn1jY1k.png" alt="ZywOo" class="player-img-small">
+              <div>
+                <div class="player-name-cell">ZywOo</div>
+                <div class="player-team-cell">Team Vitality</div>
+              </div>
+            </td>
+            <td class="rating">1.35</td>
+          </tr>
+          <tr>
+            <td class="rank">2</td>
+            <td class="player-cell">
+              <img src="https://img-cdn.hltv.org/playerbodyshot/nNs1qfN3Wf9eKJeNEqXWiw.png" alt="donk" class="player-img-small">
+              <div>
+                <div class="player-name-cell">donk</div>
+                <div class="player-team-cell">Team Spirit</div>
+              </div>
+            </td>
+            <td class="rating">1.30</td>
+          </tr>
+          <tr>
+            <td class="rank">3</td>
+            <td class="player-cell">
+              <img src="https://img-cdn.hltv.org/playerbodyshot/2h7Y2Y2Y2Y2Y2Y2Y2Y2Y2Y.png" alt="s1mple" class="player-img-small">
+              <div>
+                <div class="player-name-cell">s1mple</div>
+                <div class="player-team-cell">Natus Vincere</div>
+              </div>
+            </td>
+            <td class="rating">1.25</td>
+          </tr>
+          <tr>
+            <td class="rank">4</td>
+            <td class="player-cell">
+              <img src="https://img-cdn.hltv.org/playerbodyshot/1FesWm7xBOtK1A4k+3oyIt.png" alt="NiKo" class="player-img-small">
+              <div>
+                <div class="player-name-cell">NiKo</div>
+                <div class="player-team-cell">G2 Esports</div>
+              </div>
+            </td>
+            <td class="rating">1.18</td>
+          </tr>
+          <tr>
+            <td class="rank">5</td>
+            <td class="player-cell">
+              <img src="https://img-cdn.hltv.org/playerbodyshot/3x3x3x3x3x3x3x3x3x3x3x.png" alt="m0NESY" class="player-img-small">
+              <div>
+                <div class="player-name-cell">m0NESY</div>
+                <div class="player-team-cell">G2 Esports</div>
+              </div>
+            </td>
+            <td class="rating">1.16</td>
+          </tr>
+          <tr>
+            <td class="rank">6</td>
+            <td class="player-cell">
+              <img src="https://img-cdn.hltv.org/playerbodyshot/4x4x4x4x4x4x4x4x4x4x4x.png" alt="sh1ro" class="player-img-small">
+              <div>
+                <div class="player-name-cell">sh1ro</div>
+                <div class="player-team-cell">Cloud9</div>
+              </div>
+            </td>
+            <td class="rating">1.15</td>
+          </tr>
+          <tr>
+            <td class="rank">7</td>
+            <td class="player-cell">
+              <img src="https://img-cdn.hltv.org/playerbodyshot/5x5x5x5x5x5x5x5x5x5x5x.png" alt="device" class="player-img-small">
+              <div>
+                <div class="player-name-cell">device</div>
+                <div class="player-team-cell">Astralis</div>
+              </div>
+            </td>
+            <td class="rating">1.14</td>
+          </tr>
+          <tr>
+            <td class="rank">8</td>
+            <td class="player-cell">
+              <img src="https://img-cdn.hltv.org/playerbodyshot/6x6x6x6x6x6x6x6x6x6x6x.png" alt="ropz" class="player-img-small">
+              <div>
+                <div class="player-name-cell">ropz</div>
+                <div class="player-team-cell">FaZe Clan</div>
+              </div>
+            </td>
+            <td class="rating">1.13</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  HLTV.renderHeader('home');
+  HLTV.renderFooter();
+
+  var API_URL = '/hltv/api/team/list';
+
+  var loadingEl = document.getElementById('rank-loading');
+  var errorEl   = document.getElementById('rank-error');
+  var emptyEl   = document.getElementById('rank-empty');
+  var wrapperEl = document.getElementById('rank-table-wrapper');
+  var tbodyEl   = document.getElementById('rank-tbody');
+
+  function escapeHtml(str) {
+    var div = document.createElement('div');
+    div.appendChild(document.createTextNode(str));
+    return div.innerHTML;
+  }
+
+  function rankClass(rank) {
+    if (rank === 1) return ' top1';
+    if (rank === 2) return ' top2';
+    if (rank === 3) return ' top3';
+    return '';
+  }
+
+  function buildCell(team, rank) {
+    var logoSrc = team.logoUrl || '';
+    var logoHtml = logoSrc
+      ? '<img class="team-logo-small" src="' + escapeHtml(logoSrc) + '" alt="' + escapeHtml(team.tname) + '" loading="lazy" onerror="var p=document.createElement(\'div\');p.className=\'team-logo-small-placeholder\';p.textContent=this.alt.charAt(0).toUpperCase();this.replaceWith(p);" />'
+      : '<div class="team-logo-small-placeholder">' + escapeHtml(team.tname.charAt(0).toUpperCase()) + '</div>';
+
+    return '<td class="team-cell">' +
+      logoHtml +
+      '<span class="team-name-cell">' + escapeHtml(team.tname) + '</span>' +
+      '</td>';
+  }
+
+  function render(teams) {
+    loadingEl.style.display = 'none';
+
+    if (!teams || teams.length === 0) {
+      emptyEl.style.display = 'block';
+      return;
+    }
+
+    wrapperEl.style.display = '';
+
+    var html = '';
+    teams.forEach(function (team, idx) {
+      var rank = idx + 1;
+      html += '<tr data-tid="' + team.tid + '">' +
+        '<td class="rank' + rankClass(rank) + '">' + rank + '</td>' +
+        buildCell(team, rank) +
+        '<td class="points">' + team.point + '</td>' +
+        '</tr>';
+    });
+    tbodyEl.innerHTML = html;
+  }
+
+  function showError() {
+    loadingEl.style.display = 'none';
+    errorEl.style.display = 'block';
+  }
+
+  fetch(API_URL)
+    .then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    })
+    .then(function (result) { return result.data; })
+    .then(render)
+    .catch(function (err) {
+      console.error('排名数据加载失败:', err);
+      showError();
+    });
+})();
+</script>
+
+<footer id="site-footer"></footer>
+
+<script src="js/components.js"></script>
+<script src="js/main.js" defer></script>
+
+</body>
+</html>

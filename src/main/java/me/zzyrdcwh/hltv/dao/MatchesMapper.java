@@ -1,0 +1,23 @@
+package me.zzyrdcwh.hltv.dao;
+
+import me.zzyrdcwh.hltv.entity.Matches;
+import me.zzyrdcwh.hltv.entity.Team;
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
+@Mapper
+public interface MatchesMapper {
+
+    int insertMatch(Matches matches);
+
+    Matches selectMatchByMatchId(int matchId);
+
+    int updateTeam1PointByMatchId(@Param("matchId") int matchId, @Param("team1Point")int team1Point);
+
+    int updateTeam2PointByMatchId(@Param("matchId") int matchId, @Param("team2Point")int team2Point);
+
+    int updateWinnerTidByMatchId(@Param("matchId") int matchId, @Param("winnerTid")int winnerTid);
+
+    int updateStatusByMatchId(@Param("matchId") int matchId,  @Param("status")int status);
+
+}

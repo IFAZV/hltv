@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="me.zzyrdcwh.hltv.dao.PlayerMapper">
+
+    <sql id="insertFields">
+        pname,country,photo_url,player_rating,tid
+    </sql>
+
+    <sql id="selectFields">
+        pid,pname,country,photo_url,player_rating,tid
+    </sql>
+
+    <insert id="insertPlayer" parameterType="Player" useGeneratedKeys="true" keyProperty="pid" keyColumn="pid">
+        insert into player(<include refid="insertFields"></include>)
+        values(#{pname},#{country},#{photoUrl},#{playerRating},#{tid})
+    </insert>
+
+    <select id="selectPlayerByPid" resultType="Player">
+        select <include refid="selectFields"></include>
+        from player
+        where pid = #{pid}
+    </select>
+
+    <select id="selectPlayerByPname" resultType="Player">
+        select <include refid="selectFields"></include>
+        from player
+        where pname = #{pname}
+    </select>
+
+    <update id="updatePlayerRatingByPname">
+        update player set player_rating = #{playerRating}
+        where pname = #{pname}
+    </update>
+
+    <update id="updateTidByPname">
+        update player set tid = #{tid}
+        where pname = #{pname}
+    </update>
+
+
+
+</mapper>

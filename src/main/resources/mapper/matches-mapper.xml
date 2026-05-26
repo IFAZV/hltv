@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="me.zzyrdcwh.hltv.dao.MatchesMapper">
+
+    <sql id="insertFields">
+        tournament_id,tid1,tid2,team1_point,team2_point,winner_tid,match_time,bo_n,match_stage,status
+    </sql>
+
+    <sql id="selectFields">
+        match_id,tournament_id,tid1,tid2,team1_point,team2_point,winner_tid,match_time,bo_n,match_stage,status
+    </sql>
+
+    <insert id="insertMatch" parameterType="Matches" useGeneratedKeys="true" keyProperty="matchId" keyColumn="match_id">
+        insert into [matches](<include refid="insertFields"></include>)
+        values(#{tournamentId},#{tid1},#{tid2},#{team1Point},#{team2Point},#{winnerTid},#{matchTime},#{boN},#{matchStage},#{status})
+    </insert>
+
+    <select id="selectMatchByMatchId" resultType="Matches">
+        select <include refid="selectFields"></include>
+        from [matches]
+        where match_id = #{matchId}
+    </select>
+
+    <update id="updateTeam1PointByMatchId">
+        update [matches] set team1_point = #{team1Point}
+        where match_id = #{matchId}
+    </update>
+
+    <update id="updateTeam2PointByMatchId">
+        update [matches] set team2_point = #{team2Point}
+        where match_id = #{matchId}
+    </update>
+
+    <update id="updateWinnerTidByMatchId">
+        update [matches] set winner_tid = #{winnerTid}
+        where match_id = #{matchId}
+    </update>
+
+    <update id="updateStatusByMatchId">
+        update [matches] set status = #{status}
+        where match_id = #{matchId}
+    </update>
+
+</mapper>

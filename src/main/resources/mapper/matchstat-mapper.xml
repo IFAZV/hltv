@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="me.zzyrdcwh.hltv.dao.MatchStatMapper">
+
+    <sql id="selectFields">
+        map_name,team1_round,team2_round,winning_tid,match_id
+    </sql>
+
+    <insert id="insertMatchStat" parameterType="MatchStat" useGeneratedKeys="true" keyProperty="statId" keyColumn="stat_id">
+        insert into match_stat(<include refid="selectFields"></include>)
+        values(#{mapName},#{team1Round},#{team2Round},#{winningTid},#{matchId})
+    </insert>
+
+    <select id="selectMatchStatByStatId" resultType="MatchStat">
+        select <include refid="selectFields"></include>
+        from match_stat
+        where stat_id = #{statId}
+    </select>
+
+    <update id="updateTeam1RoundByStatId">
+        update match_stat set team1_round = #{team1Round}
+        where stat_id = #{statId}
+    </update>
+
+    <update id="updateTeam2RoundByStatId">
+        update match_stat set team2_round = #{team2Round}
+        where stat_id = #{statId}
+    </update>
+
+    <update id="updateWinningTidByStatId">
+        update match_stat set winning_tid = #{winningTid}
+        where stat_id = #{statId}
+    </update>
+
+
+</mapper>

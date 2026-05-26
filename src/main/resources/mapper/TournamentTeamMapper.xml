@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="me.zzyrdcwh.hltv.dao.TournamentTeamMapper">
+
+    <sql id="insertFields">
+        tid,tournament_id,status,placement
+    </sql>
+
+    <sql id="selectFields">
+        tid,tournament_id,status,placement
+    </sql>
+
+    <insert id="insertTournamentTeam" parameterType="TournamentTeam">
+        insert into tournament_team(<include refid="insertFields"></include>)
+        values(#{tid}, #{tournamentId}, #{status}, #{placement})
+    </insert>
+
+    <select id="selectTournamentTeamByTournamentId" resultType="TournamentTeam">
+        select <include refid="selectFields"></include>
+        from tournament_team
+        where tournament_id = #{tournamentId}
+        order by placement,tid
+        OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
+    </select>
+
+    <select id="selectTournamentTeamByTid" resultType="TournamentTeam">
+        select <include refid="selectFields"></include>
+        from tournament_team
+        where tid = #{tid}
+        order by placement,tid
+        OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
+    </select>
+
+    <select id="selectTournamentTeamByTidAndTournamentId" resultType="TournamentTeam">
+        select <include refid="selectFields"></include>
+        from tournament_team
+        where tournament_id = #{tournamentId} and tid = #{tid}
+    </select>
+
+
+    <update id="updateTournamentTeamStatusByTidAndTournamentId">
+        update tournament_team
+        set status = #{status}
+        where tournament_id = #{tournamentId} and tid = #{tid}
+    </update>
+
+    <update id="updateTournamentTeamPlacementByTidAndTournamentId">
+        update tournament_team
+        set placement = #{placement}
+        where tournament_id = #{tournamentId} and tid = #{tid}
+    </update>
+
+</mapper>

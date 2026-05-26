@@ -1,0 +1,57 @@
+package me.zzyrdcwh.hltv.filter;
+
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+import javax.servlet.FilterChain;
+import javax.servlet.ServletException;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
+
+/**
+ * 模拟 nginx 反向代理部署环境。
+ *
+ * 生产环境中 nginx 的职责：
+ *   1. /hltv/api/** → 去掉 /api 前缀 → 代理到后端 /hltv/**
+ *   2. /hltv/team      → 提供静态文件 team.html
+ *   3. /hltv/team/{id} → 提供静态文件 team-detail.html (SPA 路由)
+ *
+ * 本 Filter 在不部署 nginx 的情况下复现以上行为，便于本地开发测试。
+ */
+@Component
+public class NginxSimulationFilter extends OncePerRequestFilter {
+
+    @Override
+    protected void doFilterInternal(HttpServletRequest request,
+                                    HttpServletResponse response,
+                                    FilterChain chain) throws ServletException, IOException {
+
+        String contextPath = request.getContextPath();            // 例如 /hltv
+        String uri = request.getRequestURI();                    // 例如 /hltv/api/team/list
+        String path = uri.substring(contextPath.length());       // 例如 /api/team/list
+
+        // ── 1. API 反向代理模拟 ──
+        //    匹配 /api/ 前缀的请求，去掉 /api 后转发到真实的 Controller 路径
+        if (path.startsWith("/api/")) {
+            String targetPath = path.substring(4);               // /api/team/list → /team/list
+            request.getRequestDispatcher(targetPath).forward(request, response);
+            return;
+        }
+
+        // ── 2. SPA 路由模拟：/team → team.html ──
+        if ("/team".equals(path)) {
+            request.getRequestDispatcher("/team.html").forward(request, response);
+            return;
+        }
+
+        // ── 3. SPA 路由模拟：/team/{id} → team-detail.html ──
+        if (path.matches("/team/\\d+")) {
+            request.getRequestDispatcher("/team-detail.html").forward(request, response);
+            return;
+        }
+
+        // 不匹配以上规则的请求（静态资源、首页等）直接放行
+        chain.doFilter(request, response);
+    }
+}
