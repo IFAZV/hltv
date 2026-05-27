@@ -1,0 +1,131 @@
+---
+description: HLTV 开发流程——分支、单模块竖切 F/B/R/T、阶段路线图与检查清单
+alwaysApply: true
+---
+
+# HLTV 开发流程
+
+> 架构、API、Result、代码约定见 `hltv-core.mdc`。
+
+## 一、两层开发顺序（勿混淆）
+
+| 层级 | 问题 | 顺序 |
+|------|------|------|
+| **项目整体** | 先做哪个模块？ | 表依赖（见 §数据库依赖、§阶段路线图） |
+| **单次模块竖切** | 当前分支内先做啥？ | F → B → R → T（见 §单次模块竖切） |
+
+「前端 → 后端」**仅指单次竖切**，不是全项目先做完所有前端。
+
+`team` 后端已提前完成；**新模块**（`player` 起）严格执行 §单次模块竖切。
+
+---
+
+## 二、单次模块竖切（F → B → R → T）
+
+在**表名分支**内（如 `player`）按序执行：
+
+### F. 前端编写（不依赖数据库）
+
+| 步 | 内容 |
+|----|------|
+| F1 | 页面、`components.js` |
+| F2 | API 路径与 `Result` / `data` 契约 |
+| F3 | Mock + 加载/空/错态 |
+| F4 | `fetch` 与渲染 |
+
+不改 Filter；友好 URL 写入导航与页内链接。
+
+### B. 后端自下而上
+
+| 步 | 内容 |
+|----|------|
+| B1 | 种子数据 |
+| B2 | `entity` → B3 `dao`+XML → B4 `vo` → B5 `service` → B6 `controller` |
+
+### R. 注册模拟路由（B6 之后）
+
+- `NginxSimulationFilter` / nginx 映射本模块友好 URL
+- 自测页面路径与 `/hltv/api/...`
+
+### T. 联调
+
+- Mock → 真实 API；校验 `success`/`msg`/`data` 与路由；通过后合并
+
+---
+
+## 三、Git 与进度文件
+
+### 3.1 分支
+
+新模块：**先建分支**；分支名 = **表名**（小写）。
+
+| 模块 | 分支 |
+|------|------|
+| 战队 | `team` |
+| 选手 | `player` |
+| 赛事 | `tournament` |
+| 赛事-队伍 | `tournament` 或 `tournament_team` |
+| 比赛 | `matches` |
+| 比赛详情从表 | 阶段 5 在 **`matches` 分支**收尾，不另开分支 |
+
+一分支只做本表竖切；开新模块前确认分支名。
+
+### 3.2 模块进度临时文件
+
+- 路径：`docs/temp/{表名}-module-progress.md`
+- 建分支后创建，合并后删除
+- `team` 已基本完成可不建；助手维护新模块进度
+
+```markdown
+# {模块}（{表名} 分支）| 依赖：… | 更新：日期
+- [ ] F1–F4  - [ ] B1–B6  - [ ] R Filter  - [ ] T 联调
+## API 契约 | ## 待解决问题 | ## 备注
+```
+
+---
+
+## 四、数据库依赖
+
+建表 / 插数顺序：  
+`team` → `player` / `tournament` → `tournament_team` → `matches` → `match_stat` → `player_match_stat`
+
+---
+
+## 五、项目阶段路线图
+
+只规定**做哪个模块**；模块内均走 §单次模块竖切 的 F/B/R/T。
+
+| 阶段 | 模块 | 分支 | 说明 |
+|------|------|------|------|
+| 0 | 基础设施 | — | 已就绪 |
+| 1 | 战队 | `team` | **已基本完成** |
+| 2 | 选手 | `player` | 依赖 `team` |
+| 3 | 赛事 | `tournament` | |
+| 4 | 比赛 | `matches` | 依赖 `team` + `tournament` |
+| 5 | 比赛详情 | `matches` | 从表同分支收尾 |
+| 6 | 增强 | — | 统计、Header 统一、生产 nginx（可选） |
+
+阶段 1 已实现：`TeamController`（`/team/list`、`/team/{tid}`）。
+
+---
+
+## 六、附录
+
+### 6.1 前端与 API 现状
+
+| 页面 | 状态 |
+|------|------|
+| 首页战队排名 | 已接 `/hltv/api/team/list` |
+| 首页比赛 / 选手 | 静态，待阶段 2/4 |
+| `team.html` / `team-detail` | list / 横幅已接；子模块待 2/4 |
+| `player.html` | Mock；Filter 待 `PlayerController` 后 |
+
+### 6.2 检查清单
+
+**开新模块：** 分支名 = 表名；依赖表有数据；创建进度临时文件  
+
+**竖切中：** F Mock 不改 Filter → B 不跳层 → R Controller 后配 Filter → T 验 API 与路由  
+
+**合并前：** 不混无关表；删进度文件；API 符合 core §2.4、§2.5  
+
+**禁止：** 跳过 `team` 做 `player_match_stat`；全项目「先所有前端」；Controller 做页面路由；仿照 `AlphaController`

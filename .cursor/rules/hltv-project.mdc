@@ -1,0 +1,15 @@
+---
+description: HLTV 规则索引（已拆分，请勿重复扩充本文件）
+alwaysApply: false
+---
+
+# HLTV 规则索引
+
+本项目 Cursor 规则已拆分为两个文件，**均已 `alwaysApply: true`**，无需再编辑本文件。
+
+| 文件 | 内容 |
+|------|------|
+| **`hltv-core.mdc`** | 技术栈、前后端分离、路径/Filter/API/Result、代码与 MyBatis |
+| **`hltv-workflow.mdc`** | 两层开发顺序、F/B/R/T 竖切、Git 分支、进度文件、库依赖、阶段路线图、检查清单 |
+
+修改规范时请只改上述对应文件，避免三处重复维护。
