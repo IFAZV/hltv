@@ -16,18 +16,33 @@
 
 ## 执行步骤
 
-1. **检查服务**  
-   - 基址：`http://localhost:8080`（`context-path=/hltv`）  
-   - 若 `http://localhost:8080/hltv/` 或 `http://localhost:8080/hltv/api/team/list` 已可访问，**不要重复启动**，说明「服务已在运行」。
+1. **释放 8080 端口（优先）**  
+   - 若本机 **8080 已被占用**，**直接结束占用进程**，再启动服务（不保留旧实例）。  
+   - 工作目录：项目根目录；使用 Shell 工具执行（Windows / PowerShell）：
+     ```powershell
+     $pids = netstat -ano | Select-String ':8080\s+.*LISTENING' | ForEach-Object {
+       ($_ -split '\s+')[-1]
+     } | Select-Object -Unique
+     foreach ($procId in $pids) {
+       if ($procId -match '^\d+$' -and [int]$procId -gt 0) {
+         $name = (Get-Process -Id $procId -ErrorAction SilentlyContinue).ProcessName
+         Stop-Process -Id $procId -Force -ErrorAction SilentlyContinue
+         Write-Output "已结束占用 8080 的进程: PID=$procId Name=$name"
+       }
+     }
+     if (-not $pids) { Write-Output "8080 未被占用" }
+     ```
+   - 回复中须说明：是否曾占用、已结束的 **PID / 进程名**；若 `Stop-Process` 失败（权限不足等），写明错误并停止后续启动。  
+   - 结束后可短暂等待（约 1–2s）再进入步骤 2。
 
-2. **启动服务**（仅当未运行时）  
+2. **启动服务**  
    - 工作目录：项目根目录 `hltv`  
    - Windows（PowerShell）后台启动示例：
      ```powershell
      mvn -q spring-boot:run
      ```
    - 使用 Shell 工具时 `block_until_ms: 0` 放后台；随后轮询直至 8080 可访问或日志出现 `Started HltvApplication`（最长约 120s）。  
-   - 启动失败时：检查 SQL Server、`application.properties` 数据源、是否已执行种子 SQL。
+   - 启动失败时：检查 SQL Server、`application.properties` 数据源、是否已执行种子 SQL；若报「端口已被占用」，回到步骤 1 再次释放 8080。
 
 3. **解析模块参数**  
    - 从用户本条消息中提取 `/project-test` 之后的第一个 token 作为 `{module}`。  
@@ -84,7 +99,8 @@
 ```markdown
 ## HLTV Project Test
 
-- 服务：已启动 / 已在运行
+- 8080：已释放（PID …）/ 未被占用
+- 服务：已启动
 - 模块参数：player（或未指定）
 
 | 类型 | URL | 说明 |
