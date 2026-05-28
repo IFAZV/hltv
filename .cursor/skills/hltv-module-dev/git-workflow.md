@@ -14,8 +14,9 @@
 |------|------|------|----------|
 | 集成线 | `master` | — | 永久 |
 | 新模块竖切 | `feature/{表名}` | `feature/tournament` | 合并后删除 |
-| 修已有模块 | `fix/{scope}-{简述}` | `fix/team-list-sort`、`fix/index-team-ranking` | 合并后删除 |
-| 工具 / 配置 | `chore/{简述}` | `chore/project-test-cmd` | 合并后删除 |
+| 增强旧模块 | `update/{scope}-{简述}` | `update/team-roster` | 合并后删除 |
+| 修 bug | `fix/{scope}-{简述}` | `fix/team-detail-points`、`fix/index-team-ranking` | 合并后删除 |
+| 工具 / 配置 | `chore/{简述}` | `chore/learning-mode` | 合并后删除 |
 | 仅文档 | `docs/{简述}` | `docs/git-workflow` | 合并后删除 |
 | 快照备份 | `feature/backup/{说明}-{日期}` | 见 `docs/feature/` | **不**合并回 master |
 
@@ -29,13 +30,33 @@
 
 **例外**：阶段 5 从表（`match_stat`、`player_match_stat`）在 **`feature/matches`** 内收尾。
 
-### 修改已完成模块（`fix/*`）
+### 增强旧模块（`update/*`）
+
+在 **master 上已有** 的模块上增加能力（新 API、新页面区块等），**不是**修缺陷。
+
+1. `git checkout master && git pull`
+2. `git checkout -b update/{scope}-{简述}`
+3. 只改该 scope（及必要共享文件）；提交 **`feat(scope): …`** 或 `refactor(scope): …`（**不用** `fix` type）
+4. 满足 [checklist.md](checklist.md)「合并前（update）」后合入 `master`
+5. 删除本地与远程 `update/...` 分支
+
+**禁止**在同一 `update/*` 分支混入 `chore(cursor)`、`docs/*` 等其它 scope；Cursor/工具链改动走独立 `chore/*` 分支。
+
+### 修 bug（`fix/*`）
 
 1. `git checkout master && git pull`
 2. `git checkout -b fix/{scope}-{简述}`
-3. 只改相关 scope 文件；提交 `fix(scope): …`
+3. 只改相关 scope 文件；提交 **`fix(scope): …`**
 4. 满足 [checklist.md](checklist.md)「合并前（fix）」后合入 `master`
 5. 删除 `fix` 分支
+
+### 工具 / 配置（`chore/*`）
+
+1. `git checkout master && git pull`
+2. `git checkout -b chore/{简述}`
+3. 只改 `.cursor/*`、构建脚本等；提交 `chore(cursor): …` 等
+4. 自测（若影响 Agent 流程）后 **merge** 入 `master`
+5. 删除 `chore` 分支
 
 ### 已废弃
 
@@ -65,7 +86,7 @@
 | `filter` | `NginxSimulationFilter` |
 | `cursor` | `.cursor/*` |
 
-`feature/*` 上可多次提交；合入 `master` 时建议 **squash 为一条**（见下）。`fix/*` 通常单次提交。
+`feature/*` 上可多次提交；合入 `master` 时建议 **squash 为一条**（见下）。`update/*` 可多次提交；合入时 **merge**（或 squash 为一条，团队自选）。`fix/*`、`chore/*` 通常单次提交。
 
 ---
 
@@ -88,9 +109,25 @@ git branch -d feature/tournament
 git push origin --delete feature/tournament   # 若曾推送
 ```
 
+### 何时合并（`update/*`）
+
+- 相关页面 / API 已自测（`/project-test {scope}`）
+- **不需要**进度文件（可选 `docs/temp` 备注，合并前可删）
+- 未混入无关 scope（**尤其**不得含 `chore(cursor)`）
+
+**推荐 merge：**
+
+```bash
+git checkout master && git pull
+git merge update/team-roster
+git push origin master
+git branch -d update/team-roster
+git push origin --delete update/team-roster   # 若曾推送
+```
+
 ### 何时合并（`fix/*`）
 
-- 相关页面 / API 已自测（可用 `/project-test {scope}`）
+- 相关页面 / API 已自测（`/project-test {scope}`）
 - **不需要**进度文件
 - 未混入无关模块
 
@@ -103,10 +140,23 @@ git push origin master
 git branch -d fix/team-detail-points
 ```
 
+### 何时合并（`chore/*`）
+
+- 改动已自检（规则/skill 可读、无冲突）
+- **未**混入业务模块代码
+
+```bash
+git checkout master && git pull
+git merge chore/learning-mode
+git push origin master
+git branch -d chore/learning-mode
+```
+
 ### 禁止
 
 - 未验证就合 `master`
 - 在 `feature/A` 上开发模块 B
+- 在 `update/*` / `fix/*` 上提交其它 scope（如 `chore(cursor)` 与 `feat(team)` 同分支）
 - 多分支 cherry-pick 同步同一修复
 
 ---
@@ -116,7 +166,9 @@ git branch -d fix/team-detail-points
 | 目标 | 操作 |
 |------|------|
 | 新模块 | `master` → `feature/{表名}` → F/B/R/T → squash → `master` |
-| 修 team | `master` → `fix/team-xxx` → `fix(team): …` → merge → `master` |
+| 增强 team | `master` → `update/team-xxx` → `feat(team): …` → merge → `master` |
+| 修 team bug | `master` → `fix/team-xxx` → `fix(team): …` → merge → `master` |
+| 改 Cursor 规范 | `master` → `chore/xxx` → merge → `master` |
 | 改首页 | `master` → `fix/index-xxx` → merge → `master` |
 
 ---

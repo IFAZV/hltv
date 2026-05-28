@@ -71,8 +71,10 @@ description: >-
 
 ### 增强（update）
 
-1. `on`：「开发 xxx」→ 仅启动；点名层 → 只做该层
-2. `off`：「开发 xxx」→ 启动 + 该能力相关的 F/B/R/T 一次做完
+1. `git checkout master && git pull` → `git checkout -b update/{scope}-{简述}`
+2. `on`：「开发 xxx」→ 仅启动；点名层 → 只做该层
+3. `off`：「开发 xxx」→ 启动 + 该能力相关的 F/B/R/T 一次做完
+4. 合入 `master` → 见 [git-workflow.md](git-workflow.md) 与 [checklist.md](checklist.md)「合并前（update）」
 
 ### 修已有模块（fix）
 
@@ -128,7 +130,9 @@ description: >-
 > 全文：[git-workflow.md](git-workflow.md)
 
 - **feature**：进度文件 → squash 合 master → 删分支与进度文件。
+- **update**：无进度文件 → merge 合 master → 删 update 分支。
 - **fix**：无进度文件 → merge 合 master → 删 fix 分支。
+- **chore**：独立分支 → merge 合 master → 删 chore 分支。
 
 ---
 
@@ -151,4 +155,5 @@ description: >-
 - **开 feature**：`feature/{表名}`、依赖数据、进度文件
 - **开 fix**：`fix/{scope}-*`，无进度文件
 - **合并 feature**：T 通过、删进度文件、squash → master
-- **合并 fix**：自测、merge → master
+- **合并 update / fix**：自测、merge → master（update 用 checklist「合并前（update）」）
+- **合并 chore**：独立 merge → master

@@ -14,6 +14,12 @@
 - [ ] 依赖表已有数据（见 [roadmap.md](roadmap.md)）
 - [ ] 已创建 `docs/temp/{表名}-module-progress.md`（见 [progress-template.md](progress-template.md)）
 
+## 开增强（`update/{scope}-*`）
+
+- [ ] 已从 `master` 拉取最新并创建 `update/{scope}-{简述}`
+- [ ] 改动范围仅限该 scope（及必要共享文件）
+- [ ] **未**混入 `chore`、`docs` 等其它 scope
+
 ## 开修复（`fix/{scope}-*`）
 
 - [ ] 已从 `master` 拉取最新并创建 `fix/{scope}-{简述}`
@@ -35,6 +41,14 @@
 - [ ] 已 **squash** 合入 `master` 并推送
 - [ ] 已删除本地 / 远程 `feature/{表名}`
 
+## 合并前（update）
+
+- [ ] 改动已自测（`/project-test {scope}` 或手工）
+- [ ] 提交为 `feat(scope): …` 或 `refactor(scope): …`（**非** `fix` type）
+- [ ] 本分支**未**含 `chore(cursor)` 等无关提交
+- [ ] 已 **merge** 合入 `master` 并推送
+- [ ] 已删除本地 / 远程 `update/...` 分支
+
 ## 合并前（fix）
 
 - [ ] 改动已自测（页面 + API）
@@ -42,6 +56,11 @@
 - [ ] 已合入 `master` 并推送（merge 或 squash 均可）
 - [ ] 已删除本地 / 远程 `fix/...` 分支
 - [ ] **未**要求进度文件（fix 不使用 `docs/temp/*-module-progress.md`）
+
+## 合并前（chore）
+
+- [ ] 仅含工具链 / `.cursor` 等改动
+- [ ] 已合入 `master` 并删除 `chore/...` 分支
 
 ## 禁止（再次强调）
 
@@ -51,3 +70,4 @@
 - Controller 做页面路由
 - 新 API 仿照 `AlphaController`
 - 表名作为长期分支；多分支 cherry-pick 同一修复
+- `update/*` / `fix/*` 与 `chore/*` 混在同一分支
