@@ -40,6 +40,22 @@ public class PlayerService {
     }
 
     /**
+     * 获取指定战队的队员列表（按昵称首字母升序，队内序号从 1 起）
+     */
+    public List<PlayerVO> getPlayersByTid(int tid) {
+        Team team = teamMapper.selectTeamByTid(tid);
+        if (team == null) {
+            return new ArrayList<>();
+        }
+        List<Player> players = playerMapper.selectPlayersByTid(tid);
+        List<PlayerVO> result = new ArrayList<>(players.size());
+        for (int i = 0; i < players.size(); i++) {
+            result.add(new PlayerVO(players.get(i), team, i + 1));
+        }
+        return result;
+    }
+
+    /**
      * 根据选手 ID 获取详情
      */
     public PlayerDetailVO getPlayerById(int pid) {

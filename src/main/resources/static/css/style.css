@@ -548,6 +548,9 @@ nav a.active::after {
   text-align: center;
   transition: transform 0.3s, box-shadow 0.3s;
   cursor: pointer;
+  text-decoration: none;
+  color: inherit;
+  display: block;
 }
 
 .player-card:hover {

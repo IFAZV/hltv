@@ -70,6 +70,7 @@
 | 页面 | `http://localhost:8080/hltv/team/1` | 战队详情（示例 tid=1） |
 | API | `http://localhost:8080/hltv/api/team/list` | 列表 JSON |
 | API | `http://localhost:8080/hltv/api/team/1` | 详情 JSON |
+| API | `http://localhost:8080/hltv/api/team/1/players` | 战队队员列表 JSON |
 
 ### `player`
 

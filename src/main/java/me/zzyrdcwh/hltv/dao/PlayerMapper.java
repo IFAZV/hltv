@@ -11,6 +11,8 @@ public interface PlayerMapper {
 
     List<Player> selectAllPlayers();
 
+    List<Player> selectPlayersByTid(@Param("tid") int tid);
+
     int insertPlayer(Player player);
 
     Player selectPlayerByPid(int id);

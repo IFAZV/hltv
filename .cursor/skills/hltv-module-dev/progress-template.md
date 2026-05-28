@@ -1,9 +1,10 @@
-# {模块中文名}（feature/{表名}）
+# {模块中文名}（feature/{表名} 或 update/{scope}-*）
 
 | 项 | 内容 |
 |---|---|
 | 依赖 | … |
 | 更新 | YYYY-MM-DD |
+| 模式 | 见 [learning-mode.md](learning-mode.md)：`on` 按层 / `off` 一次竖切 |
 
 ## 竖切进度
 
