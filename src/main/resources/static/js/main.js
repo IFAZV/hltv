@@ -19,7 +19,7 @@ document.addEventListener('DOMContentLoaded', function () {
       window.location.href = '/hltv/team/' + teamRow.dataset.tid;
       return;
     }
-    var playerRow = e.target.closest('.player-ranking-table tbody tr');
+    var playerRow = e.target.closest('.player-table tbody tr, .player-ranking-table tbody tr');
     if (playerRow && playerRow.dataset.pid) {
       window.location.href = '/hltv/player/' + playerRow.dataset.pid;
     }
