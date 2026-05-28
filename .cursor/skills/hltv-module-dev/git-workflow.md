@@ -6,18 +6,20 @@
 
 - **`master`** 是唯一长期分支，代表可运行、可部署的完整应用。
 - **表名**用于 commit 的 `scope` 与 API 路径，**不再**用作长期 Git 分支名。
-- 新工作与修旧模块均从 **最新 `master`** 拉**短生命周期**分支，合并后删除。
+- 新工作与改旧模块均从 **最新 `master`** 拉**短生命周期**分支，合并后删除。
 
 ## 分支命名
 
 | 类型 | 格式 | 示例 | 生命周期 |
 |------|------|------|----------|
 | 集成线 | `master` | — | 永久 |
-| 新模块竖切 | `feature/{表名}` | `feature/tournament` | 合并后删除 |
-| 修已有模块 | `fix/{scope}-{简述}` | `fix/team-list-sort`、`fix/index-team-ranking` | 合并后删除 |
+| 新模块竖切（大交付） | `feature/{表名}` | `feature/tournament` | 合并后删除 |
+| 修 bug（小交付） | `fix/{scope}-{简述}` | `fix/team-detail-points` | 合并后删除 |
+| 增强旧模块（小交付） | `update/{scope}-{简述}` | `update/team-list-rating` | 合并后删除 |
 | 工具 / 配置 | `chore/{简述}` | `chore/project-test-cmd` | 合并后删除 |
 | 仅文档 | `docs/{简述}` | `docs/git-workflow` | 合并后删除 |
-| 快照备份 | `feature/backup/{说明}-{日期}` | 见 `docs/feature/` | **不**合并回 master |
+| 合并前快照（tag，优先） | `backup/pre-feat-{表名}-{YYYYMMDD}` | 大交付 squash 前 | 只读 |
+| 合并前快照（分支，可选） | `feature/backup/master-before-feat-{表名}-{YYYYMMDD}` | 需长期对比时 | **不**合并回 master |
 
 ### 新模块（`feature/{表名}`）
 
@@ -27,20 +29,37 @@
 4. 满足 [checklist.md](checklist.md)「合并前（feature）」后合入 `master`
 5. 删除本地与远程 `feature/{表名}`
 
-**例外**：阶段 5 从表（`match_stat`、`player_match_stat`）在 **`feature/matches`** 内收尾。
+**例外**：阶段 5 从表在 **`feature/matches`** 内收尾。
 
-### 修改已完成模块（`fix/*`）
+### 修 bug（`fix/*`）
 
 1. `git checkout master && git pull`
 2. `git checkout -b fix/{scope}-{简述}`
-3. 只改相关 scope 文件；提交 `fix(scope): …`
-4. 满足 [checklist.md](checklist.md)「合并前（fix）」后合入 `master`
+3. 只改相关 scope；提交 **`fix(scope): …`**
+4. 满足 [checklist.md](checklist.md)「合并前（fix / update）」后合入 `master`
 5. 删除 `fix` 分支
+
+### 增强旧模块（`update/*`）
+
+用于已有模块的**增量能力**（新字段、新 UI、小 API 扩展），**不是**修错，也**不是**新表竖切。
+
+1. `git checkout master && git pull`
+2. `git checkout -b update/{scope}-{简述}`
+3. 只改相关 scope；提交 **`feat(scope): …`**、`refactor(scope): …` 等（**不用** `fix` type）
+4. 满足 checklist「合并前（fix / update）」后合入 `master`
+5. 删除 `update` 分支
+
+| 用 `fix/*` | 用 `update/*` |
+|------------|----------------|
+| 行为错了、崩了、和约定不符 | 在正确基础上加功能、改版、扩展 |
+| commit：`fix(team): …` | commit：`feat(team): …` 等 |
+
+**禁止**用 `feature/{表名}` 做旧模块小改（`feature` 仅新模块竖切或大交付）。
 
 ### 已废弃
 
-- 把 `team`、`player` 等表名当作**长期分支**持续开发。
-- 向 **`master` 与多个临时分支**重复 cherry-pick 同一修复（历史 `team`/`player` 已归档为 `archive/*`，只读）。
+- 表名作为长期分支（`team`、`player` 等）。
+- 向 `master` 与多个临时分支重复 cherry-pick 同一修改。
 
 ---
 
@@ -52,8 +71,8 @@
 
 | type | 用途 |
 |------|------|
-| `feat` | 新模块、新 API、新页面 |
-| `fix` | 缺陷修复 |
+| `feat` | 新能力（含 `update/*` 分支上的旧模块增强） |
+| `fix` | 缺陷修复（**`fix/*` 分支**） |
 | `refactor` | 无行为变化重构 |
 | `docs` | 文档 |
 | `chore` | 工具链、Cursor、依赖 |
@@ -65,49 +84,59 @@
 | `filter` | `NginxSimulationFilter` |
 | `cursor` | `.cursor/*` |
 
-`feature/*` 上可多次提交；合入 `master` 时建议 **squash 为一条**（见下）。`fix/*` 通常单次提交。
+`feature/*` 可多次提交，合 master 时 **squash**。`fix/*`、`update/*` 通常单次或少量 commit 后 **merge**。
+
+---
+
+## 交付规模与合并前快照
+
+| 规模 | 分支 | 合 master 前 backup tag |
+|------|------|-------------------------|
+| **大交付** | `feature/*` | **必须**：`backup/pre-feat-{表名}-{YYYYMMDD}` |
+| **小交付** | `fix/*`、`update/*`、`chore/*`、`docs/*` | **不必** |
+
+大交付 squash **之前**（示例）：
+
+```bash
+git checkout master && git pull
+git tag -a backup/pre-feat-tournament-20260528 -m "squash 前的 master"
+git push origin backup/pre-feat-tournament-20260528
+```
 
 ---
 
 ## 合并 master
 
-### 何时合并（`feature/*`）
+### 大交付（`feature/*`）
 
-- T 联调通过（`/project-test {模块}` 或手工验证）
-- 已删除 `docs/temp/{表名}-module-progress.md`
-- 未混入无关表业务
-
-**推荐 squash：**
+- T 联调通过；已删进度文件；未混无关表；**已打 backup tag**
 
 ```bash
 git checkout master && git pull
+git tag -a backup/pre-feat-tournament-20260528 -m "squash 前的 master"
+git push origin backup/pre-feat-tournament-20260528
 git merge --squash feature/tournament
 git commit -m "feat(tournament): 赛事模块竖切（F/B/R/T）"
 git push origin master
 git branch -d feature/tournament
-git push origin --delete feature/tournament   # 若曾推送
 ```
 
-### 何时合并（`fix/*`）
+### 小交付（`fix/*` / `update/*`）
 
-- 相关页面 / API 已自测（可用 `/project-test {scope}`）
-- **不需要**进度文件
-- 未混入无关模块
-
-**推荐**（单 commit 时直接 merge）：
+- 已自测；无进度文件；无 backup tag
 
 ```bash
 git checkout master && git pull
-git merge fix/team-detail-points
+git merge update/team-list-rating    # 或 fix/team-detail-points
 git push origin master
-git branch -d fix/team-detail-points
+git branch -d update/team-list-rating
 ```
 
 ### 禁止
 
 - 未验证就合 `master`
 - 在 `feature/A` 上开发模块 B
-- 多分支 cherry-pick 同步同一修复
+- 多分支 cherry-pick 同步同一修改
 
 ---
 
@@ -115,9 +144,11 @@ git branch -d fix/team-detail-points
 
 | 目标 | 操作 |
 |------|------|
-| 新模块 | `master` → `feature/{表名}` → F/B/R/T → squash → `master` |
-| 修 team | `master` → `fix/team-xxx` → `fix(team): …` → merge → `master` |
-| 改首页 | `master` → `fix/index-xxx` → merge → `master` |
+| 新模块 | `feature/{表名}` → F/B/R/T → tag 备份 → squash → `master` |
+| 修 team bug | `fix/team-xxx` → `fix(team): …` → merge |
+| 增强 team | `update/team-xxx` → `feat(team): …` → merge |
+| 改首页 bug | `fix/index-xxx` → merge |
+| 改首页增强 | `update/index-xxx` → `feat(index): …` → merge |
 
 ---
 

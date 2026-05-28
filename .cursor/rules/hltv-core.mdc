@@ -112,7 +112,7 @@ public class TeamController {
 | 任务类型 | 读取 |
 |----------|------|
 | **新模块竖切**（「开发新模块」、`feature/{表名}`、F/B/R/T） | `SKILL.md` + 按需 `roadmap.md`、`checklist.md`、`progress-template.md` |
-| **修已有模块**（`fix/{scope}-*`、提交、合 master） | `git-workflow.md` + 按需 checklist「合并前（fix）」 |
+| **修 bug / 增强旧模块**（`fix/*`、`update/*`、合 master） | `git-workflow.md` + 按需 checklist「合并前（fix / update）」 |
 | **合并 feature 进 master** | 上述竖切 skill + `git-workflow.md` + checklist「合并前（feature）」 |
 
 路径均相对于 `.cursor/skills/hltv-module-dev/`。首行 Skill 状态见 `hltv-skill-status.mdc`（fix 一般为 `未调用`，但仍须读 `git-workflow.md`）。

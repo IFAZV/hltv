@@ -26,8 +26,8 @@ team → player / tournament → tournament_team → matches → match_stat → 
 
 | 模块 | scope（提交） | 分支示例 |
 |------|---------------|----------|
-| 战队 | `team` | `fix/team-xxx`（增量） |
-| 选手 | `player` | 新功能仅 via 未来 `feature/*` 或 `fix/player-*` |
+| 战队 | `team` | `fix/team-xxx`（修 bug）、`update/team-xxx`（增强） |
+| 选手 | `player` | `fix/player-*`、`update/player-*`；新表竖切才用 `feature/player` |
 | 赛事 | `tournament` | `feature/tournament` |
 | 赛事-队伍 | `tournament` | 与 `tournament` 同 `feature/tournament` |
 | 比赛 | `matches` | `feature/matches` |

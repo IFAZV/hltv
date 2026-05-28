@@ -3,14 +3,14 @@ name: hltv-module-dev
 description: >-
   Runs HLTV per-table vertical slice (F→B→R→T) on feature/* branches from master.
   Use when user says 开发新模块, 竖切, 新模块, or F/B/R/T for team/player/tournament/matches.
-  For fix/*, branch/commit/merge only — read git-workflow.md in this folder (skill-status 未调用).
+  For fix/* or update/* on existing modules — read git-workflow.md (skill-status 未调用).
 ---
 
 # HLTV 模块开发（竖切）
 
 > 架构、API、Result 见 `.cursor/rules/hltv-core.mdc`。
-> **Git**（`feature/*`、`fix/*`、提交、合 master）见 [git-workflow.md](git-workflow.md)。
-> **触发**：**新表竖切** / 「开发新模块」→ 本 skill；**仅修 bug** → [git-workflow.md](git-workflow.md)（见 `hltv-skill-status.mdc`）。
+> **Git**（`feature/*`、`fix/*`、`update/*`、合 master）见 [git-workflow.md](git-workflow.md)。
+> **触发**：**新表竖切** / 「开发新模块」→ 本 skill；**修 bug / 增强旧模块** → [git-workflow.md](git-workflow.md)（见 `hltv-skill-status.mdc`）。
 
 ## Quick start
 
@@ -19,7 +19,8 @@ description: >-
 | 任务 | 分支 | 跟进步骤 |
 |------|------|----------|
 | **新模块竖切** | `feature/{表名}` | 下文 F→B→R→T + 进度文件 |
-| **修已有模块** | `fix/{scope}-{简述}` | 只改代码 + [git-workflow.md](git-workflow.md)；**不**走 F/B/R/T 全流程 |
+| **修 bug** | `fix/{scope}-{简述}` | [git-workflow.md](git-workflow.md)；`fix(scope):`；**不**走竖切全流程 |
+| **增强旧模块** | `update/{scope}-{简述}` | [git-workflow.md](git-workflow.md)；`feat(scope):` 等；**不**走竖切全流程 |
 
 ### 新模块（feature）
 
@@ -28,11 +29,17 @@ description: >-
 3. 创建 `docs/temp/{表名}-module-progress.md`（[progress-template.md](progress-template.md)）
 4. 按序 **F → B → R → T**
 
-### 修已有模块（fix）
+### 修 bug（fix）
 
 1. `git checkout master && git pull` → `git checkout -b fix/{scope}-{简述}`
 2. 改代码、自测、`fix(scope): …` 提交
-3. 合入 `master` → 见 [git-workflow.md](git-workflow.md) 与 [checklist.md](checklist.md)「合并前（fix）」
+3. 合入 `master` → checklist「合并前（fix / update）」
+
+### 增强旧模块（update）
+
+1. `git checkout master && git pull` → `git checkout -b update/{scope}-{简述}`
+2. 改代码、自测、`feat(scope): …`（或 `refactor`）提交
+3. 合入 `master` → checklist「合并前（fix / update）」
 
 「前端 → 后端」**仅指 feature 竖切**。`team` 后端已在 master；**新模块**（`player` 起）严格执行 F/B/R/T。
 
@@ -81,8 +88,8 @@ description: >-
 
 > 全文：[git-workflow.md](git-workflow.md)
 
-- **feature**：进度文件 → squash 合 master → 删分支与进度文件。
-- **fix**：无进度文件 → merge 合 master → 删 fix 分支。
+- **feature（大交付）**：进度文件 → backup tag → squash → 删分支。
+- **fix / update（小交付）**：无进度文件、无 backup tag → merge → 删分支。
 
 ---
 
@@ -93,6 +100,7 @@ description: >-
 - `Controller` 做页面路由
 - 新 API 仿照 `AlphaController`（`/test/**`）
 - 在 `feature/A` 上开发模块 B
+- 旧模块小改用 `feature/{表名}`（应用 `update/*`）
 
 ---
 
@@ -101,6 +109,6 @@ description: >-
 见 [checklist.md](checklist.md)。
 
 - **开 feature**：`feature/{表名}`、依赖数据、进度文件
-- **开 fix**：`fix/{scope}-*`，无进度文件
-- **合并 feature**：T 通过、删进度文件、squash → master
-- **合并 fix**：自测、merge → master
+- **开 fix / update**：无进度文件；分支与 commit type 一致
+- **合并 feature**：T 通过、backup tag、squash → master
+- **合并 fix / update**：自测、merge → master

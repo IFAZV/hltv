@@ -23,7 +23,7 @@ alwaysApply: true
 
 **不算**竖切 skill（首行用 `未调用`）：
 
-- 仅 **`fix/{scope}-*`** 修已有模块（改几文件、合 master）；
+- 仅 **`fix/*`、`update/*`** 修 bug 或增强旧模块（合 master）；
 - 仅讨论 Git / 分支 / 提交格式；
 - 纯问答、改 rules、与表无关的 chore。
 
