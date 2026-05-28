@@ -1,23 +1,29 @@
----
-description: HLTV 规则与 skill 索引（请勿在本文件扩充正文）
-alwaysApply: false
----
-
-# HLTV 规则索引
-
-| 资源 | 路径 | 何时生效 |
-|------|------|----------|
-| **核心规范** | `.cursor/rules/hltv-core.mdc` | 始终（`alwaysApply: true`） |
-| **Skill 状态头** | `.cursor/rules/hltv-skill-status.mdc` | 始终；每条回复首行 `[Skill] …` |
-| **模块开发流程** | `.cursor/skills/hltv-module-dev/SKILL.md` | 用户说「开发新模块」或做表模块时自动应用（core §四） |
-| **Git 工作流** | `docs/git-workflow.md` | 分支命名、提交格式、master 合并；与 skill §Git 配套 |
-
-Skill 附属：`roadmap.md`（阶段与表依赖）、`checklist.md`、`progress-template.md`。
-
-## Commands（`/` 唤起）
-
-| 命令 | 文件 | 说明 |
-|------|------|------|
-| `/project-test` | `.cursor/commands/project-test.md` | 若 8080 被占用则结束占用进程后启动服务；可选参数 `team` / `player` / … 用于打印测试 URL |
-
-修改约定：契约改 **core**；竖切/Git/检查清单改 **skill**；避免两处重复维护。
+---
+description: HLTV 规则与 skill 索引（请勿在本文件扩充正文）
+alwaysApply: false
+---
+
+# HLTV 规则索引
+
+| 资源 | 路径 | 何时生效 |
+|------|------|----------|
+| **核心规范** | `.cursor/rules/hltv-core.mdc` | 始终（`alwaysApply: true`） |
+| **Skill 状态头** | `.cursor/rules/hltv-skill-status.mdc` | 始终；每条回复首行 `[Skill] …` |
+| **模块竖切** | `.cursor/skills/hltv-module-dev/SKILL.md` | 新模块 / `feature/*` / F→B→R→T |
+| **Git 工作流** | `.cursor/skills/hltv-module-dev/git-workflow.md` | 分支、提交、合 master；`fix/*` 必读 |
+| **Git 索引** | `docs/git-workflow.md` | 仅链接至 skill 内正文，勿在此维护 |
+
+Skill 附属：`roadmap.md`、`checklist.md`、`progress-template.md`。
+
+## Commands（`/` 唤起）
+
+| 命令 | 文件 | 说明 |
+|------|------|------|
+| `/project-test` | `.cursor/commands/project-test.md` | 释放 8080 并启动服务；可选 `team` / `player` / … |
+
+## 维护约定
+
+- 契约 → **core**
+- 竖切 F/B/R/T、Git、checklist → **skill 目录**（Git 正文仅 `git-workflow.md` 一处）
+- 避免在 `docs/git-workflow.md` 与 skill 双写
+

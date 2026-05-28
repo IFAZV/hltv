@@ -1,5 +1,9 @@
 # HLTV Rules 改进方案（临时文档）
 
+> **已过时（2026-05-28 起勿作执行依据）**  
+> Git / 分支策略以 [`.cursor/skills/hltv-module-dev/git-workflow.md`](../../.cursor/skills/hltv-module-dev/git-workflow.md) 为准；其中「分支名 = 表名」等表述**已废弃**。  
+> 下文为历史审查记录，仅作对照。
+
 > 生成说明：对 `.cursor/rules/hltv-project.mdc` 的审查结论与修订建议。  
 > 本文档为临时参考，落地后可删除或归档。
 

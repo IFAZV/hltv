@@ -1,25 +1,39 @@
 # 模块开发检查清单
 
-## 开新模块
+## 开新模块（`feature/{表名}`）
 
-- [ ] 已从 `master` 拉取最新并创建 `feature/{表名}`（见 [docs/git-workflow.md](../../../docs/git-workflow.md)）
+- [ ] 已从 `master` 拉取最新并创建 `feature/{表名}`（见 [git-workflow.md](git-workflow.md)）
 - [ ] 依赖表已有数据（见 [roadmap.md](roadmap.md)）
 - [ ] 已创建 `docs/temp/{表名}-module-progress.md`（见 [progress-template.md](progress-template.md)）
 
-## 竖切中
+## 开修复（`fix/{scope}-*`）
+
+- [ ] 已从 `master` 拉取最新并创建 `fix/{scope}-{简述}`
+- [ ] 改动范围仅限该 scope（及必要共享文件）
+
+## 竖切中（仅 `feature/*`）
 
 - [ ] F：Mock 完成；**未**改 `NginxSimulationFilter`
 - [ ] B：按 entity → dao → vo → service → controller，无跳层
 - [ ] R：`Controller` 完成后再配 Filter / nginx
 - [ ] T：Mock → 真实 API；`success` / `msg` / `data` 与页面路由已验
 
-## 合并前
+## 合并前（feature）
 
 - [ ] 本分支未混入无关表的业务
 - [ ] 已删除 `docs/temp/{表名}-module-progress.md`
 - [ ] API 符合 `.cursor/rules/hltv-core.mdc` §2.4、§2.5
-- [ ] 已 squash（或 merge）合入 `master` 并推送
+- [ ] T 联调已通过
+- [ ] 已 **squash** 合入 `master` 并推送
 - [ ] 已删除本地 / 远程 `feature/{表名}`
+
+## 合并前（fix）
+
+- [ ] 改动已自测（页面 + API）
+- [ ] 提交为 `fix(scope): …` 格式
+- [ ] 已合入 `master` 并推送（merge 或 squash 均可）
+- [ ] 已删除本地 / 远程 `fix/...` 分支
+- [ ] **未**要求进度文件（fix 不使用 `docs/temp/*-module-progress.md`）
 
 ## 禁止（再次强调）
 
@@ -27,4 +41,4 @@
 - 全项目「先所有前端」
 - Controller 做页面路由
 - 新 API 仿照 `AlphaController`
-- 使用表名作为长期分支；多分支 cherry-pick 同一修复
+- 表名作为长期分支；多分支 cherry-pick 同一修复

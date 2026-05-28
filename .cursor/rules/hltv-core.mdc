@@ -5,7 +5,7 @@ alwaysApply: true
 
 # HLTV 核心规范
 
-> 单模块竖切（F/B/R/T）、路线图与检查清单见 `.cursor/skills/hltv-module-dev/SKILL.md`；分支 / 提交 / 合并 `master` 见 `docs/git-workflow.md`。
+> 新表竖切（F/B/R/T）见 `.cursor/skills/hltv-module-dev/SKILL.md`；分支 / 提交 / 合并 `master` 见同目录 `git-workflow.md`（`docs/git-workflow.md` 仅为索引）。
 
 ## 一、项目基础
 
@@ -107,14 +107,12 @@ public class TeamController {
 
 ---
 
-## 四、模块开发（skill 自动应用）
+## 四、模块开发（skill 与 Git）
 
-**口令触发**：用户说出「**开发新模块**」时，**立即**应用项目 skill `hltv-module-dev`（读取并遵循下方路径，勿等待用户再 @skill）。
+| 任务类型 | 读取 |
+|----------|------|
+| **新模块竖切**（「开发新模块」、`feature/{表名}`、F/B/R/T） | `SKILL.md` + 按需 `roadmap.md`、`checklist.md`、`progress-template.md` |
+| **修已有模块**（`fix/{scope}-*`、提交、合 master） | `git-workflow.md` + 按需 checklist「合并前（fix）」 |
+| **合并 feature 进 master** | 上述竖切 skill + `git-workflow.md` + checklist「合并前（feature）」 |
 
-**任务触发**：实现、联调、评审或合并某张业务表（`team` / `player` / `tournament` / `matches` 等）时，同样必须先应用该 skill。
-
-```
-.cursor/skills/hltv-module-dev/SKILL.md
-```
-
-按需：`roadmap.md`、`checklist.md`、`progress-template.md`。
+路径均相对于 `.cursor/skills/hltv-module-dev/`。首行 Skill 状态见 `hltv-skill-status.mdc`（fix 一般为 `未调用`，但仍须读 `git-workflow.md`）。

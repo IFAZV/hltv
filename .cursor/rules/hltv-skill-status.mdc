@@ -9,35 +9,39 @@ alwaysApply: true
 
 | 第一行 | 含义 |
 |--------|------|
-| `[Skill] hltv-module-dev` | 本回合已用 Read 等工具读取并遵循 `.cursor/skills/hltv-module-dev/SKILL.md` |
-| `[Skill] 未调用` | 本回合未按模块竖切 skill 执行 |
+| `[Skill] hltv-module-dev` | 本回合已读取并遵循 `.cursor/skills/hltv-module-dev/SKILL.md`（**新表竖切 / feature / F→B→R→T**） |
+| `[Skill] 未调用` | 未走模块竖切 skill（含 **fix/* 修 bug**、解释、改 rules、纯 Git 问答等） |
 
 **第二行起**再写正文（可空一行分隔）。
 
 ## 标为 `hltv-module-dev` 的条件
 
-须同时满足：
+须**同时**满足：
 
-1. 用户说「**开发新模块**」，或任务属于某业务表的竖切 / 实现 / 联调 / 评审 / 合并（见 `hltv-core.mdc` §四）；
-2. 本回合已读取 `SKILL.md`（按需再读 `roadmap.md`、`checklist.md`、`docs/temp/{表名}-module-progress.md`）。
+1. 用户说「**开发新模块**」，或任务为 **`feature/{表名}` 上的竖切**：F/B/R/T、联调、合并该 feature 进 master（见 `hltv-core.mdc` §四）；
+2. 本回合已 Read **`SKILL.md`**（按需再读 `roadmap.md`、`checklist.md`、`git-workflow.md`、`docs/temp/{表名}-module-progress.md`）。
 
-若满足条件 1 但未 Read `SKILL.md`，**禁止**标为已调用；应先读 skill 再回复，或标 `[Skill] 未调用` 并说明将先读 skill。
+**不算**竖切 skill（首行用 `未调用`）：
 
-## 标为「未调用」的情况
+- 仅 **`fix/{scope}-*`** 修已有模块（改几文件、合 master）；
+- 仅讨论 Git / 分支 / 提交格式；
+- 纯问答、改 rules、与表无关的 chore。
 
-- 与模块竖切无关的问答、修 bug、解释代码、改 rules 等；
-- 仅讨论架构但未进入某表 F/B/R/T 步骤。
+若满足竖切条件 1 但未 Read `SKILL.md`：**禁止**标为已调用；先读 skill 或标 `未调用` 并说明将读取。
+
+## `未调用` 但仍须读 Git 文档
+
+在 **`fix/*`、开分支、提交、合并 master`** 时：
+
+- 首行仍为 `[Skill] 未调用`；
+- 须 Read **`.cursor/skills/hltv-module-dev/git-workflow.md`**（及按需 `checklist.md` 的「合并前（fix）」）。
 
 ## 已调用时的可选补充
 
-第一行可在 skill 名后用括号注明本回合还读了哪些文件，例如：
-
-`[Skill] hltv-module-dev（+ player-module-progress.md）`
-
-括号内容可选；skill 名必须准确为 `hltv-module-dev`。
+`[Skill] hltv-module-dev（+ git-workflow.md）` — 括号可选；skill 名须准确。
 
 ## 禁止
 
-- 未 Read skill 却写 `[Skill] hltv-module-dev`
-- 第一行写说明以外的内容（如问候语、标题）
-- 省略第一行
+- 未 Read `SKILL.md` 却写 `[Skill] hltv-module-dev`
+- 把 **fix 小改** 标成 `hltv-module-dev`
+- 第一行写问候语或标题；省略第一行
