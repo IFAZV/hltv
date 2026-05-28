@@ -12,19 +12,16 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 
-  // 选手排名行点击跳转
-  document.querySelectorAll('.player-ranking-table tbody tr').forEach(function (row) {
-    row.addEventListener('click', function () {
-      // 实际应用中：window.location.href = 'player-details.html?id=' + playerId;
-      alert('这里可以跳转到选手详情页面');
-    });
-  });
-
   // 战队排名行点击跳转（事件委托，支持动态渲染）
   document.addEventListener('click', function (e) {
-    var row = e.target.closest('.ranking-table tbody tr');
-    if (row && row.dataset.tid) {
-      window.location.href = '/hltv/team/' + row.dataset.tid;
+    var teamRow = e.target.closest('.ranking-table tbody tr');
+    if (teamRow && teamRow.dataset.tid) {
+      window.location.href = '/hltv/team/' + teamRow.dataset.tid;
+      return;
+    }
+    var playerRow = e.target.closest('.player-table tbody tr, .player-ranking-table tbody tr');
+    if (playerRow && playerRow.dataset.pid) {
+      window.location.href = '/hltv/player/' + playerRow.dataset.pid;
     }
   });
 

@@ -10,6 +10,116 @@
   @keyframes spin {
     to { transform: rotate(360deg); }
   }
+
+  /* 首页选手排名（布局对齐 player.html） */
+  .index-player-rankings .table-container {
+    overflow-x: auto;
+  }
+  .index-player-rankings .player-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .index-player-rankings .player-table th,
+  .index-player-rankings .player-table td {
+    padding: 15px;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+    vertical-align: middle;
+  }
+  .index-player-rankings .player-table thead th {
+    font-weight: 600;
+    color: #555;
+    background: rgba(255,255,255,0.5);
+    font-size: 0.85em;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .index-player-rankings .player-table tbody tr {
+    transition: background 0.2s, transform 0.2s;
+    cursor: pointer;
+  }
+  .index-player-rankings .player-table tbody tr:hover {
+    background: rgba(0,0,0,0.03);
+    transform: translateX(3px);
+  }
+  .index-player-rankings .player-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+  .index-player-rankings .rank-col {
+    width: 60px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 1.05em;
+    color: #555;
+  }
+  .index-player-rankings .rank-col.top1 { color: #ffd700; font-size: 1.3em; }
+  .index-player-rankings .rank-col.top2 { color: #bdc3c7; font-size: 1.15em; }
+  .index-player-rankings .rank-col.top3 { color: #e67e22; font-size: 1.1em; }
+  .index-player-rankings .player-info {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 160px;
+  }
+  .index-player-rankings .player-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    object-fit: cover;
+    border: 2px solid #fff;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+    flex-shrink: 0;
+  }
+  .index-player-rankings .player-avatar-placeholder {
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1em;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .index-player-rankings .player-nick {
+    font-weight: 600;
+    font-size: 1em;
+    color: #1a1a2e;
+    line-height: 1.2;
+  }
+  .index-player-rankings .rating-col {
+    font-weight: 700;
+    font-size: 1.05em;
+    text-align: center;
+    min-width: 80px;
+  }
+  .index-player-rankings .rating-value {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(78,205,196,0.15), rgba(78,205,196,0.05));
+    color: #4ecdc4;
+  }
+  .index-player-rankings .rating-value.elite {
+    background: linear-gradient(135deg, rgba(255,107,107,0.18), rgba(255,107,107,0.05));
+    color: #ff6b6b;
+  }
+  @media (max-width: 768px) {
+    .index-player-rankings .player-table th,
+    .index-player-rankings .player-table td {
+      padding: 10px 8px;
+    }
+    .index-player-rankings .player-avatar,
+    .index-player-rankings .player-avatar-placeholder {
+      width: 36px;
+      height: 36px;
+    }
+    .index-player-rankings .player-nick {
+      font-size: 0.9em;
+    }
+  }
 </style>
 </head>
 <body>
@@ -142,107 +252,29 @@
   </section>
 
   <!-- 选手排名 -->
-  <section class="player-stats fade">
+  <section class="player-stats index-player-rankings fade">
     <h2 class="section-title">选手排名</h2>
-    <div class="frosted">
-      <table class="player-ranking-table">
+
+    <div id="player-rank-loading" class="status-message fade">
+      <div class="spinner"></div>
+      <div>正在加载选手数据...</div>
+    </div>
+
+    <div id="player-rank-error" class="status-message error fade" style="display:none;"></div>
+
+    <div id="player-rank-empty" class="status-message fade" style="display:none;"></div>
+
+    <div id="player-rank-table-wrapper" class="table-container frosted fade" style="display:none;">
+      <table class="player-table">
         <thead>
           <tr>
-            <th class="rank">#</th>
+            <th class="rank-col">#</th>
             <th>选手</th>
+            <th>战队</th>
             <th>Rating</th>
           </tr>
         </thead>
-        <tbody>
-          <tr>
-            <td class="rank">1</td>
-            <td class="player-cell">
-              <img src="https://img-cdn.hltv.org/playerbodyshot/qZqSeX5TR1Tju0cqn1jY1k.png" alt="ZywOo" class="player-img-small">
-              <div>
-                <div class="player-name-cell">ZywOo</div>
-                <div class="player-team-cell">Team Vitality</div>
-              </div>
-            </td>
-            <td class="rating">1.35</td>
-          </tr>
-          <tr>
-            <td class="rank">2</td>
-            <td class="player-cell">
-              <img src="https://img-cdn.hltv.org/playerbodyshot/nNs1qfN3Wf9eKJeNEqXWiw.png" alt="donk" class="player-img-small">
-              <div>
-                <div class="player-name-cell">donk</div>
-                <div class="player-team-cell">Team Spirit</div>
-              </div>
-            </td>
-            <td class="rating">1.30</td>
-          </tr>
-          <tr>
-            <td class="rank">3</td>
-            <td class="player-cell">
-              <img src="https://img-cdn.hltv.org/playerbodyshot/2h7Y2Y2Y2Y2Y2Y2Y2Y2Y2Y.png" alt="s1mple" class="player-img-small">
-              <div>
-                <div class="player-name-cell">s1mple</div>
-                <div class="player-team-cell">Natus Vincere</div>
-              </div>
-            </td>
-            <td class="rating">1.25</td>
-          </tr>
-          <tr>
-            <td class="rank">4</td>
-            <td class="player-cell">
-              <img src="https://img-cdn.hltv.org/playerbodyshot/1FesWm7xBOtK1A4k+3oyIt.png" alt="NiKo" class="player-img-small">
-              <div>
-                <div class="player-name-cell">NiKo</div>
-                <div class="player-team-cell">G2 Esports</div>
-              </div>
-            </td>
-            <td class="rating">1.18</td>
-          </tr>
-          <tr>
-            <td class="rank">5</td>
-            <td class="player-cell">
-              <img src="https://img-cdn.hltv.org/playerbodyshot/3x3x3x3x3x3x3x3x3x3x3x.png" alt="m0NESY" class="player-img-small">
-              <div>
-                <div class="player-name-cell">m0NESY</div>
-                <div class="player-team-cell">G2 Esports</div>
-              </div>
-            </td>
-            <td class="rating">1.16</td>
-          </tr>
-          <tr>
-            <td class="rank">6</td>
-            <td class="player-cell">
-              <img src="https://img-cdn.hltv.org/playerbodyshot/4x4x4x4x4x4x4x4x4x4x4x.png" alt="sh1ro" class="player-img-small">
-              <div>
-                <div class="player-name-cell">sh1ro</div>
-                <div class="player-team-cell">Cloud9</div>
-              </div>
-            </td>
-            <td class="rating">1.15</td>
-          </tr>
-          <tr>
-            <td class="rank">7</td>
-            <td class="player-cell">
-              <img src="https://img-cdn.hltv.org/playerbodyshot/5x5x5x5x5x5x5x5x5x5x5x.png" alt="device" class="player-img-small">
-              <div>
-                <div class="player-name-cell">device</div>
-                <div class="player-team-cell">Astralis</div>
-              </div>
-            </td>
-            <td class="rating">1.14</td>
-          </tr>
-          <tr>
-            <td class="rank">8</td>
-            <td class="player-cell">
-              <img src="https://img-cdn.hltv.org/playerbodyshot/6x6x6x6x6x6x6x6x6x6x6x.png" alt="ropz" class="player-img-small">
-              <div>
-                <div class="player-name-cell">ropz</div>
-                <div class="player-team-cell">FaZe Clan</div>
-              </div>
-            </td>
-            <td class="rating">1.13</td>
-          </tr>
-        </tbody>
+        <tbody id="player-rank-tbody"></tbody>
       </table>
     </div>
   </section>
@@ -335,6 +367,111 @@
       showError();
     });
 })();
+
+(function () {
+  'use strict';
+
+  var PLAYER_API = '/hltv/api/player/list';
+  var TOP_N = 8;
+
+  var loadingEl = document.getElementById('player-rank-loading');
+  var errorEl   = document.getElementById('player-rank-error');
+  var emptyEl   = document.getElementById('player-rank-empty');
+  var wrapperEl = document.getElementById('player-rank-table-wrapper');
+  var tbodyEl   = document.getElementById('player-rank-tbody');
+
+  var esc = HLTV.escapeHtml;
+  var rcls = HLTV.rankClass;
+  var buildTeamLogo = HLTV.buildTeamLogoHtml;
+
+  function ratingClass(val) {
+    return val >= 1.20 ? ' elite' : '';
+  }
+
+  function mapApiToView(vo) {
+    return {
+      pid: vo.pid,
+      nick: vo.pname,
+      team: vo.tname || '',
+      rating: vo.playerRating,
+      avatar: vo.photoUrl || '',
+      logoUrl: vo.logoUrl || '',
+      rank: vo.rank
+    };
+  }
+
+  function render(players) {
+    loadingEl.style.display = 'none';
+    errorEl.style.display = 'none';
+    emptyEl.style.display = 'none';
+
+    if (!players || players.length === 0) {
+      HLTV.createEmpty(emptyEl, '暂无选手数据');
+      return;
+    }
+
+    wrapperEl.style.display = '';
+    var top = players.slice(0, TOP_N);
+    var html = '';
+
+    top.forEach(function (p, idx) {
+      var rank = p.rank > 0 ? p.rank : (idx + 1);
+      var view = mapApiToView(p);
+
+      var avatarHtml;
+      if (view.avatar) {
+        avatarHtml = '<img class="player-avatar" src="' + esc(view.avatar) + '" alt="' + esc(view.nick) + '" loading="lazy" onerror="var ph=document.createElement(\'div\');ph.className=\'player-avatar-placeholder\';ph.textContent=this.alt.charAt(0).toUpperCase();this.replaceWith(ph);" />';
+      } else {
+        avatarHtml = '<div class="player-avatar-placeholder">' + esc(view.nick.charAt(0).toUpperCase()) + '</div>';
+      }
+
+      var teamCellHtml = '<div class="team-cell-tiny">' +
+        (view.logoUrl
+          ? '<img class="team-logo-tiny" src="' + esc(view.logoUrl) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'" />'
+          : buildTeamLogo(view.team)) +
+        '<span class="team-name-tiny">' + esc(view.team) + '</span>' +
+        '</div>';
+
+      html += '<tr data-pid="' + view.pid + '">' +
+        '<td class="rank-col' + rcls(rank) + '">' + rank + '</td>' +
+        '<td>' +
+          '<div class="player-info">' +
+            avatarHtml +
+            '<span class="player-nick">' + esc(view.nick) + '</span>' +
+          '</div>' +
+        '</td>' +
+        '<td>' + teamCellHtml + '</td>' +
+        '<td class="rating-col"><span class="rating-value' + ratingClass(view.rating) + '">' + Number(view.rating).toFixed(2) + '</span></td>' +
+        '</tr>';
+    });
+    tbodyEl.innerHTML = html;
+  }
+
+  function showError(msg) {
+    loadingEl.style.display = 'none';
+    wrapperEl.style.display = 'none';
+    emptyEl.style.display = 'none';
+    HLTV.createError(errorEl, msg || '选手数据加载失败');
+  }
+
+  fetch(PLAYER_API)
+    .then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    })
+    .then(function (body) {
+      if (!body.success || body.msg) {
+        throw new Error(body.msg || '加载失败');
+      }
+      return body.data;
+    })
+    .then(render)
+    .catch(function (err) {
+      console.error('选手数据加载失败:', err);
+      showError();
+    });
+})();
+
 </script>
 <script src="js/main.js" defer></script>
 

@@ -15,13 +15,14 @@ alwaysApply: false
 | **Git 工作流** | `.cursor/skills/hltv-module-dev/git-workflow.md` | 分支、提交、合 master；`fix/*` 必读 |
 | **Git 索引** | `docs/git-workflow.md` | 仅链接至 skill 内正文，勿在此维护 |
 
-Skill 附属：`learning-mode.md`、`roadmap.md`、`checklist.md`、`progress-template.md`。
+Skill 附属：`learning-mode.md`、`roadmap.md`、`checklist.md`、`progress-template.md`、`issues-template.md`；开发者待办：`docs/issues/`（见 SKILL「待解决问题文档」）。
 
 ## Commands（`/` 唤起）
 
 | 命令 | 文件 | 说明 |
 |------|------|------|
 | `/project-test` | `.cursor/commands/project-test.md` | 释放 8080 并启动服务；可选 `team` / `player` / … |
+| `/get_project_progress` | `.cursor/commands/get_project_progress.md` | 读取项目或指定模块竖切进度（F/B/R/T）；可选 `team` / `player` / … |
 
 ## 维护约定
 
