@@ -106,6 +106,16 @@
     color: #95a5a6;
     font-size: 0.9em;
   }
+
+  /* 所属战队：与 /player 列表战队列一致（logo + 名称） */
+  #stat-team .team-cell-tiny {
+    justify-content: center;
+  }
+  #stat-team .team-name-tiny {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--color-accent-secondary);
+  }
 </style>
 </head>
 <body>
@@ -153,7 +163,7 @@
     </div>
     <div class="stat-card frosted">
       <div class="stat-icon">&#x1F465;</div>
-      <div id="stat-team" class="stat-value secondary">--</div>
+      <div id="stat-team" class="stat-value secondary"><span class="team-name-tiny">--</span></div>
       <div class="stat-label">所属战队</div>
     </div>
     <div class="stat-card frosted">
@@ -210,6 +220,22 @@
     return val >= 1.20 ? ' elite' : '';
   }
 
+  function renderStatTeam(player) {
+    var statTeamEl = document.getElementById('stat-team');
+    if (!player.tname) {
+      statTeamEl.innerHTML = '<span class="team-name-tiny">--</span>';
+      return;
+    }
+    var logoHtml = player.logoUrl
+      ? '<img class="team-logo-tiny" src="' + HLTV.escapeHtml(player.logoUrl) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'" />'
+      : HLTV.buildTeamLogoHtml(player.tname);
+    statTeamEl.innerHTML =
+      '<div class="team-cell-tiny">' +
+        logoHtml +
+        '<span class="team-name-tiny">' + HLTV.escapeHtml(player.tname) + '</span>' +
+      '</div>';
+  }
+
   function render(player) {
     loadingEl.style.display = 'none';
     errorEl.style.display = 'none';
@@ -255,7 +281,7 @@
 
     document.getElementById('stat-rating').textContent = player.playerRating.toFixed(2);
     document.getElementById('stat-rank').textContent = player.rank > 0 ? '#' + player.rank : '--';
-    document.getElementById('stat-team').textContent = player.tname || '--';
+    renderStatTeam(player);
     document.getElementById('stat-country').textContent = player.country || '--';
 
     bannerEl.style.display = '';

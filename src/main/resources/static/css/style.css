@@ -316,6 +316,9 @@ nav a.active::after {
 .team-logo-small {
   width: 30px;
   height: 30px;
+  object-fit: contain;
+  background: transparent;
+  flex-shrink: 0;
 }
 
 .team-logo-small-placeholder {
