@@ -8,6 +8,27 @@
 - **表名**用于 commit 的 `scope` 与 API 路径，**不再**用作长期 Git 分支名。
 - 新工作与修旧模块均从 **最新 `master`** 拉**短生命周期**分支，合并后删除。
 
+## 混合范围（放宽）
+
+允许在**同一临时分支**内做**小范围、同一交付**的混合，降低「一分支一 scope」的刚性要求：
+
+| 允许 | 示例 |
+|------|------|
+| 主业务 + 少量配套 | `update/team-roster` 上 `feat(team)` + `chore(cursor)` / `docs(cursor)`（规则、project-test 等同次改动） |
+| 同 scope 多 commit | `feat(team)` 与 `docs(cursor)` 分条提交，合并时 **merge** 进 `master` |
+| 必要共享文件 | 增强 team 时改动 `PlayerMapper`（队员列表）等**直接依赖** |
+
+仍**禁止**的混合：
+
+| 禁止 | 示例 |
+|------|------|
+| **跨业务表** | 在 `update/team-*` 上做 `player` 列表新功能 |
+| **两套独立交付** | 同一分支既做 team 队员又做 tournament 竖切 |
+| **chore 分支夹大块业务** | `chore/*` 上改 Controller / 页面 |
+| **未自测合 master** | 见下节「何时合并」 |
+
+独立 `chore/*` 仍推荐用于**纯**工具链/规范整理；与业务同分支合并时，以**主分支类型**（`update` / `fix` / `feature`）选 checklist 合并前条目。
+
 ## 分支命名
 
 | 类型 | 格式 | 示例 | 生命周期 |
@@ -40,7 +61,7 @@
 4. 满足 [checklist.md](checklist.md)「合并前（update）」后合入 `master`
 5. 删除本地与远程 `update/...` 分支
 
-**禁止**在同一 `update/*` 分支混入 `chore(cursor)`、`docs/*` 等其它 scope；Cursor/工具链改动走独立 `chore/*` 分支。
+同分支可含少量 `chore(cursor)` / `docs(cursor)`（见上节「混合范围」）；大块、无关规范建议仍走独立 `chore/*`。
 
 ### 修 bug（`fix/*`）
 
@@ -92,6 +113,38 @@
 
 ## 合并 master
 
+### 合并说明（必须写清更新内容）
+
+合入 `master` 时，除执行 `git merge` / `squash` 外，**必须**让人一眼看懂「改了什么」：
+
+| 方式 | 要求 |
+|------|------|
+| **merge commit**（`update/*`、`fix/*` 默认） | 使用 `--no-ff` 并写 **标题 + 正文**（见下示例）；禁止仅用 `Merge branch 'xxx'` 空泛一句 |
+| **squash**（`feature/*` 或自选） | 一条 `feat/fix(scope): 简述`，正文用列表列出 F/B/R/T 或主要文件 |
+| **Agent / 对话** | 合并前用 `git log master..分支 --oneline` 汇总；合并后在回复中贴 **「本次合入 master 的更新」** 表格或列表 |
+| **Gitee PR**（若使用） | PR 描述含：业务改动、API/页面、配套 chore/docs、自测结论 |
+
+**`update/*` merge 示例：**
+
+```bash
+git checkout master && git pull
+git merge --no-ff update/team-roster \
+  -m "merge(update/team-roster): 战队详情队员阵容" \
+  -m "业务: GET /team/{tid}/players; team-detail 队员卡片按昵称排序" \
+  -m "配套: 学习模式开关、回复状态头、git-workflow 混合范围放宽"
+git push origin master
+```
+
+**`feature/*` squash 示例：**
+
+```bash
+git merge --squash feature/tournament
+git commit -m "feat(tournament): 赛事模块竖切（F/B/R/T）" -m "- F: tournament.html + Mock
+- B: entity/dao/service/controller
+- R: /hltv/tournament 友好 URL
+- T: /project-test tournament 通过"
+```
+
 ### 何时合并（`feature/*`）
 
 - T 联调通过（`/project-test {模块}` 或手工验证）
@@ -113,13 +166,13 @@ git push origin --delete feature/tournament   # 若曾推送
 
 - 相关页面 / API 已自测（`/project-test {scope}`）
 - **不需要**进度文件（可选 `docs/temp` 备注，合并前可删）
-- 未混入无关 scope（**尤其**不得含 `chore(cursor)`）
+- 未混入**跨表**无关业务（小范围 `chore`/`docs` 配套允许，见「混合范围」）
 
-**推荐 merge：**
+**推荐 merge（含说明，见上节）：**
 
 ```bash
 git checkout master && git pull
-git merge update/team-roster
+git merge --no-ff update/team-roster -m "merge(update/team-roster): …" -m "业务: …" -m "配套: …"
 git push origin master
 git branch -d update/team-roster
 git push origin --delete update/team-roster   # 若曾推送
@@ -156,7 +209,7 @@ git branch -d chore/learning-mode
 
 - 未验证就合 `master`
 - 在 `feature/A` 上开发模块 B
-- 在 `update/*` / `fix/*` 上提交其它 scope（如 `chore(cursor)` 与 `feat(team)` 同分支）
+- **跨业务表**混在同一分支；`chore/*` 夹带整块新模块业务
 - 多分支 cherry-pick 同步同一修复
 
 ---

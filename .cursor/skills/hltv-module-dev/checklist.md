@@ -17,8 +17,8 @@
 ## 开增强（`update/{scope}-*`）
 
 - [ ] 已从 `master` 拉取最新并创建 `update/{scope}-{简述}`
-- [ ] 改动范围仅限该 scope（及必要共享文件）
-- [ ] **未**混入 `chore`、`docs` 等其它 scope
+- [ ] 改动范围仅限该 scope（及必要共享文件、见 git-workflow「混合范围」）
+- [ ] 若含 `chore`/`docs`：仅为同次交付配套，**未**夹带其它业务表改动
 
 ## 开修复（`fix/{scope}-*`）
 
@@ -38,21 +38,24 @@
 - [ ] 已删除 `docs/temp/{表名}-module-progress.md`
 - [ ] API 符合 `.cursor/rules/hltv-core.mdc` §2.4、§2.5
 - [ ] T 联调已通过
+- [ ] squash 提交信息含 **F/B/R/T 或主要改动** 列表（见 git-workflow「合并说明」）
 - [ ] 已 **squash** 合入 `master` 并推送
 - [ ] 已删除本地 / 远程 `feature/{表名}`
 
 ## 合并前（update）
 
 - [ ] 改动已自测（`/project-test {scope}` 或手工）
-- [ ] 提交为 `feat(scope): …` 或 `refactor(scope): …`（**非** `fix` type）
-- [ ] 本分支**未**含 `chore(cursor)` 等无关提交
-- [ ] 已 **merge** 合入 `master` 并推送
+- [ ] 主提交为 `feat(scope): …` 或 `refactor(scope): …`（**非** `fix` type；允许少量 `chore`/`docs` 配套）
+- [ ] **未**混入其它业务表（跨表禁止；同交付 `chore(cursor)` 允许）
+- [ ] 已准备 **合并说明**（merge `-m` 正文或 PR/回复中的「本次更新」列表，见 git-workflow「合并说明」）
+- [ ] 已 **merge --no-ff**（或 squash）合入 `master` 并推送
 - [ ] 已删除本地 / 远程 `update/...` 分支
 
 ## 合并前（fix）
 
 - [ ] 改动已自测（页面 + API）
 - [ ] 提交为 `fix(scope): …` 格式
+- [ ] merge / squash 信息中已简述 **修了什么**（见 git-workflow「合并说明」）
 - [ ] 已合入 `master` 并推送（merge 或 squash 均可）
 - [ ] 已删除本地 / 远程 `fix/...` 分支
 - [ ] **未**要求进度文件（fix 不使用 `docs/temp/*-module-progress.md`）
@@ -70,4 +73,4 @@
 - Controller 做页面路由
 - 新 API 仿照 `AlphaController`
 - 表名作为长期分支；多分支 cherry-pick 同一修复
-- `update/*` / `fix/*` 与 `chore/*` 混在同一分支
+- **跨业务表**混在同一分支；`chore/*` 夹带整块新业务

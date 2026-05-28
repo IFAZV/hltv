@@ -111,6 +111,8 @@ public class TeamController {
 
 **开发模式（可开关）**：回复第 1 行 `[学习模式] 开启|关闭`，空行后第 3 行 `[Skill]`（见 `hltv-skill-status.mdc`）；配置仍为 `on`/`off`。
 
+**Git 混合**：`update`/`fix`/`feature` 允许同交付内小范围混合（如 `feat(team)` + `chore(cursor)`）；禁止跨业务表。见 `git-workflow.md`「混合范围」。
+
 | 任务类型 | 读取 |
 |----------|------|
 | **新模块 / 按层竖切**（「开发新模块」「开发某模块」「开发 F/B…」、`feature/*`、`update/*`） | `SKILL.md` + 按需 `roadmap.md`、`checklist.md`、`progress-template.md` |
