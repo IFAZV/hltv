@@ -136,6 +136,60 @@ description: >-
 
 ---
 
+## 待解决问题文档（开发者手动维护）
+
+与竖切**临时**进度文件区分：本系列文档**长期保留**，合 `master` **不删除**；由**开发者手动**增删改（Agent 仅在用户明确要求「记入待办 / issues」时协助编辑，不主动批量创建或清空）。
+
+### 与进度文件的分工
+
+| | `docs/temp/{表名}-module-progress.md` | `docs/issues/{scope}.md` |
+|--|--------------------------------------|---------------------------|
+| 用途 | 当前 **feature 竖切** F/B/R/T 与契约 | 跨分支 **已知问题 / 技术债 / 未排期** |
+| 谁写 | 竖切过程中 Agent + 开发者 | **开发者手动**为主 |
+| 生命周期 | 合 master 前**删除** | **永久**（已解决条目移至「已解决」表） |
+| 命名 | 表名：`player-module-progress.md` | scope：`player.md` |
+
+### 路径与命名
+
+- **目录**：`docs/issues/`
+- **文件名**：`{scope}.md`（小写，与 commit scope、分支 scope 一致）
+- **索引**： [docs/issues/README.md](../../../docs/issues/README.md)
+- **模板**： [issues-template.md](issues-template.md)
+
+| scope | 文件 | 适用 |
+|-------|------|------|
+| `team` | `docs/issues/team.md` | 战队表 / 战队页 / Team API |
+| `player` | `docs/issues/player.md` | 选手表 / 选手页 / Player API |
+| `tournament` | `docs/issues/tournament.md` | 赛事（含 tournament_team） |
+| `matches` | `docs/issues/matches.md` | 比赛及从表（match_stat 等） |
+| `index` | `docs/issues/index.md` | 首页 `index.html`、首页区块 |
+| `infra` | `docs/issues/infra.md` | 数据源、Filter/nginx、构建、`.cursor` 等非单表项 |
+
+**新 scope**：复制 `issues-template.md` 为 `docs/issues/{scope}.md`，替换 `{模块中文名}`、`{scope}`，并在 `docs/issues/README.md` 登记一行。
+
+### 创建时机（开发者）
+
+| 场景 | 动作 |
+|------|------|
+| 首次为某模块记长期待办 | 若无对应 `{scope}.md`，按模板新建 |
+| 竖切中发现「本期不做、以后做」 | 写入 `docs/issues/{scope}.md`，**不要**只留在进度文件 |
+| 问题已修复 | 从「进行中」移到「已解决」，填提交 / 分支 |
+| 合并 feature | **勿删** `docs/issues/*`；仅删 `docs/temp/*-module-progress.md` |
+
+### 条目格式
+
+- **ID**：`{SCOPE前缀}-{序号}`，如 `P-001`（player）、`I-001`（index）、`T-001`（team）
+- **优先级**：`P0` 阻塞 → `P3` 优化想法
+- **更新**：修改文件时刷新文首「更新」日期
+
+### Agent 约定
+
+- **不**在模块启动时自动创建 issues 文件（除非用户要求）。
+- 用户说「记录到待办 / issues」→ 编辑对应 `docs/issues/{scope}.md`，**不**写入 Git 提交除非用户要求 commit。
+- `/get_project_progress` 可**只读**扫描 `docs/issues/`，与进度文件分开汇报。
+
+---
+
 ## 禁止
 
 - **`on` 时**未指定层却一次性实现 F+B+R+T；**`on` 时**用户只说「开发某模块」却直接写 `entity` / `controller` / 整页前端

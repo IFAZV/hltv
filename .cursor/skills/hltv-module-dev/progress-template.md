@@ -27,4 +27,6 @@
 
 ## 待解决问题
 
+（本分支竖切内、合 master 前需跟进的**短期**项；跨分支长期待办见 `docs/issues/{scope}.md`，见 [SKILL.md](SKILL.md)「待解决问题文档」）
+
 ## 备注

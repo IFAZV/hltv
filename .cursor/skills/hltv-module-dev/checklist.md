@@ -13,6 +13,7 @@
 - [ ] 已从 `master` 拉取最新并创建 `feature/{表名}`（见 [git-workflow.md](git-workflow.md)）
 - [ ] 依赖表已有数据（见 [roadmap.md](roadmap.md)）
 - [ ] 已创建 `docs/temp/{表名}-module-progress.md`（见 [progress-template.md](progress-template.md)）
+- [ ] 若有跨分支待办：已记入或确认存在 `docs/issues/{表名}.md`（见 [issues-template.md](issues-template.md)）
 
 ## 开增强（`update/{scope}-*`）
 
