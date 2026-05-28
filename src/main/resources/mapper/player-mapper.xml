@@ -23,6 +23,13 @@
         order by player_rating desc
     </select>
 
+    <select id="selectPlayersByTid" resultType="Player">
+        select <include refid="selectFields"></include>
+        from player
+        where tid = #{tid}
+        order by pname asc
+    </select>
+
     <select id="selectPlayerByPid" resultType="Player">
         select <include refid="selectFields"></include>
         from player

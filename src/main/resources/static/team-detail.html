@@ -145,13 +145,11 @@
     <div class="team-col">
 
       <!-- 队员阵容 -->
-      <section class="roster-section placeholder-section fade">
+      <section class="roster-section fade">
         <h2 class="section-title">队员阵容</h2>
-        <div class="roster-grid">
-          <div class="player-card frosted placeholder-card">
-            <div>队员数据接口开发中...</div>
-          </div>
-        </div>
+        <div id="roster-loading" class="frosted placeholder-card" style="padding:24px;text-align:center;">加载队员中...</div>
+        <div id="roster-empty" class="frosted placeholder-card" style="display:none;padding:24px;text-align:center;">暂无队员数据</div>
+        <div id="roster-grid" class="roster-grid" style="display:none;"></div>
       </section>
 
       <!-- 近期战绩 -->
@@ -215,6 +213,9 @@
   var bannerName         = document.getElementById('banner-name');
   var bannerRank         = document.getElementById('banner-rank');
   var bannerPoints       = document.getElementById('banner-points');
+  var rosterLoadingEl    = document.getElementById('roster-loading');
+  var rosterEmptyEl      = document.getElementById('roster-empty');
+  var rosterGridEl       = document.getElementById('roster-grid');
 
   /**
    * 从 URL pathname 提取战队 ID
@@ -268,6 +269,59 @@
     bannerEl.style.display = '';
     statsBarEl.style.display = '';
     contentEl.style.display = '';
+    loadRoster(team.tid);
+  }
+
+  function formatRating(value) {
+    return typeof value === 'number' ? value.toFixed(2) : '--';
+  }
+
+  function buildPlayerCard(player) {
+    var initial = player.pname ? player.pname.charAt(0).toUpperCase() : '?';
+    var avatarHtml = player.photoUrl
+      ? '<img class="player-avatar" src="' + escapeHtml(player.photoUrl) + '" alt="' + escapeHtml(player.pname) + '">'
+      : '<div class="player-avatar" style="display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;font-weight:700;">' + escapeHtml(initial) + '</div>';
+    var country = player.country ? escapeHtml(player.country) : '未知地区';
+    return '<a class="player-card frosted" href="/hltv/player/' + player.pid + '">' +
+      avatarHtml +
+      '<div class="player-name">' + escapeHtml(player.pname) + '</div>' +
+      '<div class="player-role">#' + player.rank + ' · ' + country + '</div>' +
+      '<div class="rating-highlight">Rating ' + formatRating(player.playerRating) + '</div>' +
+      '</a>';
+  }
+
+  function renderRoster(players) {
+    rosterLoadingEl.style.display = 'none';
+    if (!players || players.length === 0) {
+      rosterEmptyEl.style.display = 'block';
+      rosterGridEl.style.display = 'none';
+      return;
+    }
+    rosterEmptyEl.style.display = 'none';
+    rosterGridEl.innerHTML = players.map(buildPlayerCard).join('');
+    rosterGridEl.style.display = '';
+  }
+
+  function loadRoster(tid) {
+    fetch(API_BASE + '/' + tid + '/players')
+      .then(function (res) {
+        if (!res.ok) {
+          throw new Error('HTTP ' + res.status);
+        }
+        return res.json();
+      })
+      .then(function (body) {
+        if (!body.success || body.msg) {
+          throw new Error(body.msg || '加载失败');
+        }
+        renderRoster(body.data);
+      })
+      .catch(function (err) {
+        console.error('队员列表加载失败:', err);
+        rosterLoadingEl.style.display = 'none';
+        rosterEmptyEl.textContent = '队员加载失败';
+        rosterEmptyEl.style.display = 'block';
+      });
   }
 
   /**
@@ -295,7 +349,12 @@
         }
         return res.json();
       })
-      .then(function (result) { return result.data; })
+      .then(function (body) {
+        if (!body.success || body.msg) {
+          throw new Error(body.msg || '加载失败');
+        }
+        return body.data;
+      })
       .then(render)
       .catch(function (err) {
         console.error('战队详情加载失败:', err);
