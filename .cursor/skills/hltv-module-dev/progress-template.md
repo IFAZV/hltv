@@ -1,0 +1,29 @@
+# {模块中文名}（{表名} 分支）
+
+| 项 | 内容 |
+|---|---|
+| 依赖 | … |
+| 更新 | YYYY-MM-DD |
+
+## 竖切进度
+
+- [ ] F1 页面 + `components.js`
+- [ ] F2 API 路径与 `Result` / `data` 契约
+- [ ] F3 Mock + 加载/空/错态
+- [ ] F4 `fetch` 与渲染
+- [ ] B1 种子数据
+- [ ] B2 `entity`
+- [ ] B3 `dao` + XML
+- [ ] B4 `vo`
+- [ ] B5 `service`
+- [ ] B6 `controller`
+- [ ] R Filter / nginx 友好 URL
+- [ ] T 联调
+
+## API 契约
+
+（列出本模块 `GET /list`、`GET /{主键}` 的 `data` 字段表）
+
+## 待解决问题
+
+## 备注

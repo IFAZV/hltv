@@ -1,15 +1,22 @@
 ---
-description: HLTV 规则索引（已拆分，请勿重复扩充本文件）
+description: HLTV 规则与 skill 索引（请勿在本文件扩充正文）
 alwaysApply: false
 ---
 
 # HLTV 规则索引
 
-本项目 Cursor 规则已拆分为两个文件，**均已 `alwaysApply: true`**，无需再编辑本文件。
+| 资源 | 路径 | 何时生效 |
+|------|------|----------|
+| **核心规范** | `.cursor/rules/hltv-core.mdc` | 始终（`alwaysApply: true`） |
+| **Skill 状态头** | `.cursor/rules/hltv-skill-status.mdc` | 始终；每条回复首行 `[Skill] …` |
+| **模块开发流程** | `.cursor/skills/hltv-module-dev/SKILL.md` | 用户说「开发新模块」或做表模块时自动应用（core §四） |
 
-| 文件 | 内容 |
-|------|------|
-| **`hltv-core.mdc`** | 技术栈、前后端分离、路径/Filter/API/Result、代码与 MyBatis |
-| **`hltv-workflow.mdc`** | 两层开发顺序、F/B/R/T 竖切、Git 分支、进度文件、库依赖、阶段路线图、检查清单 |
+Skill 附属：`roadmap.md`（阶段与表依赖）、`checklist.md`、`progress-template.md`。
 
-修改规范时请只改上述对应文件，避免三处重复维护。
+## Commands（`/` 唤起）
+
+| 命令 | 文件 | 说明 |
+|------|------|------|
+| `/project-test` | `.cursor/commands/project-test.md` | 启动服务（若未运行）；可选参数 `team` / `player` / … 用于打印测试 URL |
+
+修改约定：契约改 **core**；竖切/Git/检查清单改 **skill**；避免两处重复维护。

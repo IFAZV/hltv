@@ -5,83 +5,68 @@ alwaysApply: true
 
 # HLTV 核心规范
 
-> 开发流程、分支与阶段路线图见 `hltv-workflow.mdc`。
+> 单模块竖切（F/B/R/T）、分支、路线图与检查清单见项目 skill：`.cursor/skills/hltv-module-dev/SKILL.md`。
 
 ## 一、项目基础
-
-### 1.1 技术栈
 
 | 项 | 约定 |
 |----|------|
 | 运行时 | Java 8、Spring Boot 2.6、MyBatis、SQL Server |
 | 包名 | `me.zzyrdcwh.hltv` |
 | 上下文路径 | `server.servlet.context-path=/hltv` |
-| 页面 | `static/` 静态 HTML（**不用** Thymeleaf 业务模板；`pom` 中依赖可保留） |
-| 分层（运行时） | `controller` → `service` → `dao` → DB；展示 `vo`，持久化 `entity`（实现顺序见 workflow §单次模块竖切） |
+| 页面 | `static/` 静态 HTML（不用 Thymeleaf 业务模板） |
+| 分层（运行时） | `controller` → `service` → `dao` → DB；展示 `vo`，持久化 `entity` |
 
-### 1.2 回复语言
-
-- 与用户的交流使用中文
+与用户的交流使用**中文**。
 
 ---
 
 ## 二、架构与接口
 
-### 2.1 前后端分离总则
+### 2.1 前后端分离
 
 | 侧 | 职责 |
 |----|------|
-| **前端** | 页面、**页面路由**（友好 URL → html）、`fetch` 调数据 |
-| **后端** | 仅 **`/hltv/api/**`** JSON（`Result<T>`），不参与业务页路由 |
+| 前端 | 页面、友好 URL → html、`fetch` 取数 |
+| 后端 | 仅 `/hltv/api/**` 返回 `Result<T>`，不做业务页路由 |
 
-`NginxSimulationFilter` **只模拟**生产 nginx（友好 URL + `/api` 剥离）；上线由 **nginx** 承担，业务 Java 仍只做 API。
+`NginxSimulationFilter` 只模拟生产 nginx（友好 URL + `/api` 剥离）。
 
-### 2.2 路径规范（两类，勿混用）
+### 2.2 路径（两类，勿混用）
 
 ```
-/hltv/api/...           → 数据接口（fetch → Filter 去 /api → Controller）
+/hltv/api/...            → 数据接口
 /hltv/team、/hltv/team/5 → 页面路由（Filter/nginx → *.html）
 ```
 
-- 跳转：页面路径（无 `/api`）
-- 取数：`/hltv/api/...`
+跳转用页面路径；取数用 `/hltv/api/...`。
 
-### 2.3 模拟路由（Filter / nginx）
+### 2.3 Filter / nginx
 
-**归属：** 模拟**前端**页面路径，非后端业务。
+- **归属**：前端页面路径，非 Controller 职责。
+- **注册时机**：F 阶段只规划 URL；**B6 Controller 完成后**再配 Filter（细节见 skill「R」步）。
 
-| 环境 | 友好 URL → html |
-|------|-----------------|
-| 本地 | `NginxSimulationFilter` |
-| 生产 | nginx |
+| 浏览器路径 | 静态文件 |
+|------------|----------|
+| `/hltv/` | `index.html` |
+| `/hltv/team` | `team.html` |
+| `/hltv/team/{数字}` | `team-detail.html` |
+| `/hltv/player` | `player.html` |
+| `/hltv/player/{数字}` | `player-detail.html`（可选） |
+| `/hltv/matches/{数字}` | `match-detail.html`（可选） |
 
-**注册时机：** F1–F4 只规划 URL 与 `components.js`；**B6 `Controller` 完成后**再配 Filter/nginx，与 API 一并自测。
+### 2.4 API 命名（参照 `TeamController`）
 
-| 浏览器路径 | 静态文件 | 备注 |
-|------------|----------|------|
-| `/hltv/` | `index.html` | |
-| `/hltv/team` | `team.html` | |
-| `/hltv/team/{数字}` | `team-detail.html` | |
-| `/hltv/player` | `player.html` | `PlayerController` 完成后配 Filter |
-| `/hltv/player/{数字}` | `player-detail.html` | 可选 |
-| `/hltv/matches/{数字}` | `match-detail.html` | 可选；API 用 `matchId` |
+- `@RequestMapping("/{表名}")`，小写；列表 `GET /list`；详情 `GET /{主键字段名}`（不用 `id`）
+- `/list` 映射须写在 `/{主键}` **之前**
+- 新 API 禁止仿照 `AlphaController`（`/test/**`）
 
-### 2.4 API 路径命名（参照 `TeamController`）
-
-- `@RestController` + `@RequestMapping("/{表名}")`，小写，如 `/team`、`/matches`
-- 列表 `GET /list` → `/hltv/api/team/list`
-- 详情 `GET /{主键字段名}` → 不用笼统 `id`
-
-| 表 | `@PathVariable` | 示例 |
-|----|-----------------|------|
+| 表 | 主键参数 | 示例 |
+|----|----------|------|
 | `team` | `tid` | `/team/5` |
 | `player` | `pid` | `/player/12` |
 | `tournament` | `tournamentId` | `/tournament/3` |
 | `matches` | `matchId` | `/matches/8` |
-
-- 有 `/list` 与 `/{主键}` 时，**先声明 `/list`**
-- 返回 `Result<T>`；关联表 `tournament_team` 优先子资源，不强制独立 Controller
-- `AlphaController`（`/test/**`）仅历史测试，新 API 禁止仿照
 
 ```java
 @RestController
@@ -94,15 +79,13 @@ public class TeamController {
 }
 ```
 
-### 2.5 Result 响应契约
+### 2.5 Result 契约
 
 | 字段 | 成功 | 失败 |
 |------|------|------|
 | `success` | `true` | `false` |
 | `msg` | 通常 `null` | 非空 |
 | `data` | VO / List | 通常 `null` |
-
-前端联调先判断 `success` / `msg`，再读 `data`：
 
 ```javascript
 .then(function (body) {
@@ -118,18 +101,20 @@ public class TeamController {
 
 ## 三、代码规范
 
-### 3.1 通用约定
-
 - 改动最小化；业务在 **Service**；**Controller** 只入参出参
-- SQL 仅在 **Mapper XML**；对外 **vo**，持久化 **entity**
+- SQL 仅在 Mapper XML；`dao` 接口与 `src/main/resources/mapper/` 下 XML 同步添加
+- 对外 **vo**，持久化 **entity**
 
-### 3.2 MyBatis
+---
 
-- 接口 `dao`；XML `src/main/resources/mapper/`；接口与 XML 同步添加
+## 四、模块开发（skill 自动应用）
 
-### 3.3 分层：运行时 vs 实现
+**口令触发**：用户说出「**开发新模块**」时，**立即**应用项目 skill `hltv-module-dev`（读取并遵循下方路径，勿等待用户再 @skill）。
 
-| 概念 | 方向 |
-|------|------|
-| 运行时 | `controller` → `service` → `dao` |
-| 实现（单模块） | `entity` → `dao` → `vo` → `service` → `controller` |
+**任务触发**：实现、联调、评审或合并某张业务表（`team` / `player` / `tournament` / `matches` 等）时，同样必须先应用该 skill。
+
+```
+.cursor/skills/hltv-module-dev/SKILL.md
+```
+
+按需：`roadmap.md`、`checklist.md`、`progress-template.md`。
