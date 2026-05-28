@@ -1,11 +1,13 @@
 -- =====================================
 -- Team Data Update/Insert Script
--- Vitality: only update points to 1000
--- Others: insert new records (with logo_url)
+-- Insert new records or update logo_url (with points)
 -- =====================================
 
--- 1. Vitality: only modify points
-UPDATE team SET point = 1000, logo_url = 'images/Vitality.png' WHERE tname = 'Vitality';
+-- 1. Vitality: 1000 points
+IF NOT EXISTS (SELECT 1 FROM team WHERE tname = 'Vitality')
+    INSERT INTO team (tname, point, logo_url) VALUES ('Vitality', 1000, 'images/Vitality.png');
+ELSE
+    UPDATE team SET logo_url = 'images/Vitality.png' WHERE tname = 'Vitality';
 
 -- 2. Natus Vincere: 632 points
 IF NOT EXISTS (SELECT 1 FROM team WHERE tname = 'Natus Vincere')

@@ -305,34 +305,40 @@
   HLTV.renderFooter();
 
   /* ================================================================
-   * 静态选手数据（后续切换到 /api/player/list）
+   * API 与 Mock（联调时 USE_MOCK = false）
+   * 契约见 docs/temp/player-module-progress.md
    * ================================================================ */
-  var PLAYER_DATA = [
-    { nick: 'ZywOo',   team: 'Team Vitality',    rating: 1.35, avatar: 'https://img-cdn.hltv.org/playerbodyshot/qZqSeX5TR1Tju0cqn1jY1k.png', change:  0 },
-    { nick: 'donk',    team: 'Team Spirit',      rating: 1.30, avatar: 'https://img-cdn.hltv.org/playerbodyshot/nNs1qfN3Wf9eKJeNEqXWiw.png', change:  2 },
-    { nick: 's1mple',  team: 'Natus Vincere',     rating: 1.25, avatar: 'https://img-cdn.hltv.org/playerbodyshot/2h7Y2Y2Y2Y2Y2Y2Y2Y2Y2Y.png', change: -1 },
-    { nick: 'NiKo',    team: 'G2 Esports',        rating: 1.18, avatar: 'https://img-cdn.hltv.org/playerbodyshot/1FesWm7xBOtK1A4k+3oyIt.png', change:  0 },
-    { nick: 'm0NESY',  team: 'G2 Esports',        rating: 1.16, avatar: 'https://img-cdn.hltv.org/playerbodyshot/3x3x3x3x3x3x3x3x3x3x3x.png', change:  1 },
-    { nick: 'sh1ro',   team: 'Cloud9',            rating: 1.15, avatar: 'https://img-cdn.hltv.org/playerbodyshot/4x4x4x4x4x4x4x4x4x4x4x.png', change: -1 },
-    { nick: 'device',  team: 'Astralis',          rating: 1.14, avatar: 'https://img-cdn.hltv.org/playerbodyshot/5x5x5x5x5x5x5x5x5x5x5x.png', change:  0 },
-    { nick: 'ropz',    team: 'FaZe Clan',          rating: 1.13, avatar: 'https://img-cdn.hltv.org/playerbodyshot/6x6x6x6x6x6x6x6x6x6x6x.png', change:  0 },
-    { nick: 'broky',   team: 'FaZe Clan',          rating: 1.12, avatar: '', change:  1 },
-    { nick: 'Twistzz', team: 'Team Liquid',        rating: 1.11, avatar: '', change: -1 },
-    { nick: 'Ax1Le',   team: 'Cloud9',            rating: 1.10, avatar: '', change:  2 },
-    { nick: 'huNter-', team: 'G2 Esports',        rating: 1.09, avatar: '', change:  0 },
-    { nick: 'frozen',  team: 'FaZe Clan',          rating: 1.08, avatar: '', change:  3 },
-    { nick: 'jL',      team: 'Natus Vincere',     rating: 1.07, avatar: '', change:  5 },
-    { nick: 'stavn',   team: 'Heroic',            rating: 1.06, avatar: '', change: -2 },
-    { nick: 'Spinx',   team: 'Team Vitality',    rating: 1.05, avatar: '', change: -1 },
-    { nick: 'karrigan',team: 'FaZe Clan',          rating: 1.04, avatar: '', change:  0 },
-    { nick: 'Magisk',  team: 'Team Falcons',      rating: 1.04, avatar: '', change: -3 },
-    { nick: 'blameF',  team: 'Astralis',          rating: 1.03, avatar: '', change:  1 },
-    { nick: 'XANTARES',team: 'Eternal Fire',      rating: 1.02, avatar: '', change:  4 },
-    { nick: 'B1t',     team: 'Natus Vincere',     rating: 1.01, avatar: '', change: -2 },
-    { nick: 'w0nderful',team:'Natus Vincere',     rating: 1.00, avatar: '', change:  0 },
-    { nick: 'Jimpphat',team: 'MOUZ',              rating: 0.99, avatar: '', change:  3 },
-    { nick: 'torzsi',  team: 'MOUZ',              rating: 0.98, avatar: '', change: -1 },
+  var API_URL = '/hltv/api/player/list';
+  var USE_MOCK = false;
+
+  var MOCK_DATA = [
+    { pid: 1,  nick: 'ZywOo',    team: 'Team Vitality', rating: 1.35, avatar: 'https://img-cdn.hltv.org/playerbodyshot/qZqSeX5TR1Tju0cqn1jY1k.png' },
+    { pid: 2,  nick: 'donk',     team: 'Team Spirit',   rating: 1.30, avatar: 'https://img-cdn.hltv.org/playerbodyshot/nNs1qfN3Wf9eKJeNEqXWiw.png' },
+    { pid: 3,  nick: 's1mple',   team: 'Natus Vincere', rating: 1.25, avatar: '' },
+    { pid: 4,  nick: 'NiKo',     team: 'G2 Esports',    rating: 1.18, avatar: 'https://img-cdn.hltv.org/playerbodyshot/1FesWm7xBOtK1A4k+3oyIt.png' },
+    { pid: 5,  nick: 'm0NESY',   team: 'G2 Esports',    rating: 1.16, avatar: '' },
+    { pid: 6,  nick: 'sh1ro',    team: 'Cloud9',        rating: 1.15, avatar: '' },
+    { pid: 7,  nick: 'device',   team: 'Astralis',      rating: 1.14, avatar: '' },
+    { pid: 8,  nick: 'ropz',     team: 'FaZe Clan',     rating: 1.13, avatar: '' },
+    { pid: 9,  nick: 'broky',    team: 'FaZe Clan',     rating: 1.12, avatar: '' },
+    { pid: 10, nick: 'Twistzz',  team: 'Team Liquid',   rating: 1.11, avatar: '' },
+    { pid: 11, nick: 'Ax1Le',    team: 'Cloud9',        rating: 1.10, avatar: '' },
+    { pid: 12, nick: 'huNter-',  team: 'G2 Esports',    rating: 1.09, avatar: '' },
+    { pid: 13, nick: 'frozen',   team: 'FaZe Clan',     rating: 1.08, avatar: '' },
+    { pid: 14, nick: 'jL',       team: 'Natus Vincere', rating: 1.07, avatar: '' },
+    { pid: 15, nick: 'stavn',    team: 'Heroic',        rating: 1.06, avatar: '' },
+    { pid: 16, nick: 'Spinx',    team: 'Team Vitality', rating: 1.05, avatar: '' },
+    { pid: 17, nick: 'karrigan', team: 'FaZe Clan',     rating: 1.04, avatar: '' },
+    { pid: 18, nick: 'Magisk',   team: 'Team Falcons',  rating: 1.04, avatar: '' },
+    { pid: 19, nick: 'blameF',   team: 'Astralis',      rating: 1.03, avatar: '' },
+    { pid: 20, nick: 'XANTARES', team: 'Eternal Fire',  rating: 1.02, avatar: '' },
+    { pid: 21, nick: 'B1t',      team: 'Natus Vincere', rating: 1.01, avatar: '' },
+    { pid: 22, nick: 'w0nderful',team: 'Natus Vincere', rating: 1.00, avatar: '' },
+    { pid: 23, nick: 'Jimpphat', team: 'MOUZ',          rating: 0.99, avatar: '' },
+    { pid: 24, nick: 'torzsi',   team: 'MOUZ',          rating: 0.98, avatar: '' }
   ];
+
+  var playerList = [];
 
   /* ================================================================
    * DOM 引用
@@ -359,10 +365,16 @@
     return val >= 1.20 ? ' elite' : '';
   }
 
-  function changeHtml(change) {
-    if (change > 0)  return '<span class="rank-change up">&#x25B2;' + change + '</span>';
-    if (change < 0)  return '<span class="rank-change down">&#x25BC;' + Math.abs(change) + '</span>';
-    return '<span class="rank-change flat">&#x2014;</span>';
+  /** 将 API PlayerVO 转为页面视图模型 */
+  function mapApiToView(vo) {
+    return {
+      pid: vo.pid,
+      nick: vo.pname,
+      team: vo.tname || '',
+      rating: vo.playerRating,
+      avatar: vo.photoUrl || '',
+      logoUrl: vo.logoUrl || ''
+    };
   }
 
   /* ================================================================
@@ -389,6 +401,9 @@
    * ================================================================ */
   function render(data, mode) {
     loadingEl.style.display = 'none';
+    errorEl.style.display = 'none';
+    emptyEl.style.display = 'none';
+    playerList = data || [];
 
     if (!data || data.length === 0) {
       HLTV.createEmpty(emptyEl, '暂无选手数据');
@@ -412,13 +427,15 @@
         avatarHtml = '<div class="player-avatar-placeholder">' + esc(p.nick.charAt(0).toUpperCase()) + '</div>';
       }
 
-      // 战队列：logo + 名称
+      // 战队列：logo + 名称（API 有 logoUrl 时优先）
       var teamCellHtml = '<div class="team-cell-tiny">' +
-        buildTeamLogo(p.team) +
+        (p.logoUrl
+          ? '<img class="team-logo-tiny" src="' + esc(p.logoUrl) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'" />'
+          : buildTeamLogo(p.team)) +
         '<span class="team-name-tiny">' + esc(p.team) + '</span>' +
         '</div>';
 
-      html += '<tr>' +
+      html += '<tr data-pid="' + (p.pid || '') + '">' +
         '<td class="rank-col' + rcls(rank) + '">' + rank + '</td>' +
         '<td>' +
           '<div class="player-info">' +
@@ -433,8 +450,11 @@
     tbodyEl.innerHTML = html;
   }
 
-  function showError() {
-    HLTV.createError(errorEl);
+  function showError(msg) {
+    loadingEl.style.display = 'none';
+    wrapperEl.style.display = 'none';
+    emptyEl.style.display = 'none';
+    HLTV.createError(errorEl, msg || '选手数据加载失败');
     countEl.textContent = '0';
   }
 
@@ -446,7 +466,7 @@
     currentSort = 'rating';
     sortRating.classList.add('active');
     sortAlpha.classList.remove('active');
-    render(PLAYER_DATA, 'rating');
+    render(playerList, 'rating');
   });
 
   sortAlpha.addEventListener('click', function () {
@@ -454,15 +474,20 @@
     currentSort = 'alpha';
     sortAlpha.classList.add('active');
     sortRating.classList.remove('active');
-    render(PLAYER_DATA, 'alpha');
+    render(playerList, 'alpha');
   });
 
   /* ================================================================
-   * 页面行点击 → 选手详情（暂提醒）
+   * 页面行点击 → 选手详情（Filter 配置后可用 /hltv/player/{pid}）
    * ================================================================ */
   tbodyEl.addEventListener('click', function (e) {
-    var row = e.target.closest('tr');
+    var row = e.target.closest('tr[data-pid]');
     if (!row) return;
+    var pid = row.getAttribute('data-pid');
+    if (pid) {
+      window.location.href = '/hltv/player/' + pid;
+      return;
+    }
     var nickEl = row.querySelector('.player-nick');
     if (nickEl) {
       alert('选手 "' + nickEl.textContent + '" 的详情页面开发中...');
@@ -470,9 +495,36 @@
   });
 
   /* ================================================================
-   * 初始化：加载静态数据
+   * 数据加载
    * ================================================================ */
-  render(PLAYER_DATA, 'rating');
+  function load() {
+    if (USE_MOCK) {
+      render(MOCK_DATA, currentSort);
+      return;
+    }
+
+    fetch(API_URL)
+      .then(function (res) {
+        if (!res.ok) {
+          throw new Error('HTTP ' + res.status);
+        }
+        return res.json();
+      })
+      .then(function (body) {
+        if (!body.success || body.msg) {
+          showError(body.msg || '加载失败');
+          return;
+        }
+        var list = (body.data || []).map(mapApiToView);
+        render(list, currentSort);
+      })
+      .catch(function (err) {
+        console.error('选手数据加载失败:', err);
+        showError();
+      });
+  }
+
+  load();
 
 })();
 </script>

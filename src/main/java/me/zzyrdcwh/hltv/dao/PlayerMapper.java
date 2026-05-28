@@ -4,8 +4,12 @@ import me.zzyrdcwh.hltv.entity.Player;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import java.util.List;
+
 @Mapper
 public interface PlayerMapper {
+
+    List<Player> selectAllPlayers();
 
     int insertPlayer(Player player);
 
