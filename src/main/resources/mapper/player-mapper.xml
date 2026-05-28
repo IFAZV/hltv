@@ -17,6 +17,12 @@
         values(#{pname},#{country},#{photoUrl},#{playerRating},#{tid})
     </insert>
 
+    <select id="selectAllPlayers" resultType="Player">
+        select <include refid="selectFields"></include>
+        from player
+        order by player_rating desc
+    </select>
+
     <select id="selectPlayerByPid" resultType="Player">
         select <include refid="selectFields"></include>
         from player

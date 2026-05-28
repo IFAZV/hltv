@@ -5,7 +5,7 @@ alwaysApply: true
 
 # HLTV 核心规范
 
-> 单模块竖切（F/B/R/T）、分支、路线图与检查清单见项目 skill：`.cursor/skills/hltv-module-dev/SKILL.md`。
+> 单模块竖切（F/B/R/T）、路线图与检查清单见 `.cursor/skills/hltv-module-dev/SKILL.md`；分支 / 提交 / 合并 `master` 见 `docs/git-workflow.md`。
 
 ## 一、项目基础
 

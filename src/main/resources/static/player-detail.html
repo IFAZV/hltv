@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<base href="/hltv/" />
+<title>选手详情 - CS 赛事数据</title>
+<link rel="stylesheet" href="css/style.css" />
+<style>
+  .back-link {
+    display: inline-block;
+    margin-bottom: 20px;
+    color: var(--color-accent-primary);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+  .back-link:hover {
+    text-decoration: underline;
+  }
+
+  .player-banner {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    padding: 30px;
+    margin-bottom: 30px;
+  }
+
+  .player-photo-large {
+    width: 120px;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 12px;
+    flex-shrink: 0;
+    background: rgba(0,0,0,0.05);
+  }
+
+  .player-photo-placeholder {
+    width: 120px;
+    height: 120px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5em;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  .player-info h2 {
+    font-size: 2.2rem;
+    margin-bottom: 8px;
+  }
+
+  .player-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    color: var(--color-light);
+    font-size: 0.95rem;
+  }
+
+  .rating-badge {
+    display: inline-block;
+    padding: 4px 14px;
+    border-radius: 20px;
+    background: rgba(255, 107, 107, 0.15);
+    color: #ff6b6b;
+    font-weight: 700;
+    font-size: 1.05rem;
+  }
+
+  .rating-badge.elite {
+    background: rgba(46, 204, 113, 0.15);
+    color: #2ecc71;
+  }
+
+  .team-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: inherit;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .team-link:hover {
+    color: var(--color-accent-primary);
+  }
+
+  .team-link img {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+  }
+
+  .placeholder-section {
+    margin-bottom: 30px;
+  }
+  .placeholder-card {
+    padding: 40px 20px;
+    text-align: center;
+    color: #95a5a6;
+    font-size: 0.9em;
+  }
+</style>
+</head>
+<body>
+
+<header id="site-header"></header>
+
+<div class="container">
+
+  <a href="/hltv/player" class="back-link fade">&larr; 返回选手列表</a>
+
+  <div id="loading" class="status-message fade">
+    <div class="spinner"></div>
+    <div>正在加载选手信息...</div>
+  </div>
+
+  <div id="error" class="status-message error fade" style="display:none;"></div>
+
+  <section id="banner" class="player-banner frosted fade" style="display:none;">
+    <img id="banner-photo" class="player-photo-large" src="" alt="" style="display:none;" />
+    <div id="banner-photo-placeholder" class="player-photo-placeholder" style="display:none;"></div>
+    <div class="player-info">
+      <h2 id="banner-name" class="gradient-text"></h2>
+      <div class="player-meta">
+        <span id="banner-rank" class="rank-badge"></span>
+        <span id="banner-rating" class="rating-badge"></span>
+        <span id="banner-country"></span>
+        <a id="banner-team" class="team-link" href="#" style="display:none;">
+          <img id="banner-team-logo" src="" alt="" style="display:none;" />
+          <span id="banner-team-name"></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <div id="stats-bar" class="stats-bar fade" style="display:none;">
+    <div class="stat-card frosted">
+      <div class="stat-icon">&#x1F3AF;</div>
+      <div id="stat-rating" class="stat-value accent">--</div>
+      <div class="stat-label">HLTV Rating</div>
+    </div>
+    <div class="stat-card frosted">
+      <div class="stat-icon">&#x1F3C6;</div>
+      <div id="stat-rank" class="stat-value win">--</div>
+      <div class="stat-label">全站排名</div>
+    </div>
+    <div class="stat-card frosted">
+      <div class="stat-icon">&#x1F465;</div>
+      <div id="stat-team" class="stat-value secondary">--</div>
+      <div class="stat-label">所属战队</div>
+    </div>
+    <div class="stat-card frosted">
+      <div class="stat-icon">&#x1F30D;</div>
+      <div id="stat-country" class="stat-value">--</div>
+      <div class="stat-label">国家/地区</div>
+    </div>
+  </div>
+
+  <section class="placeholder-section fade">
+    <h2 class="section-title">近期比赛</h2>
+    <div class="frosted placeholder-card">
+      <div>比赛记录接口开发中（阶段 4 matches 模块）...</div>
+    </div>
+  </section>
+
+</div>
+
+<footer id="site-footer"></footer>
+
+<script src="js/components.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  HLTV.renderHeader('player');
+  HLTV.renderFooter();
+
+  var API_BASE = '/hltv/api/player';
+  var esc = HLTV.escapeHtml;
+
+  var loadingEl = document.getElementById('loading');
+  var errorEl = document.getElementById('error');
+  var bannerEl = document.getElementById('banner');
+  var statsBarEl = document.getElementById('stats-bar');
+
+  var bannerPhoto = document.getElementById('banner-photo');
+  var photoPlaceholder = document.getElementById('banner-photo-placeholder');
+  var bannerName = document.getElementById('banner-name');
+  var bannerRank = document.getElementById('banner-rank');
+  var bannerRating = document.getElementById('banner-rating');
+  var bannerCountry = document.getElementById('banner-country');
+  var bannerTeam = document.getElementById('banner-team');
+  var bannerTeamLogo = document.getElementById('banner-team-logo');
+  var bannerTeamName = document.getElementById('banner-team-name');
+
+  function getPlayerId() {
+    var parts = window.location.pathname.replace(/\/+$/, '').split('/');
+    var id = parseInt(parts[parts.length - 1], 10);
+    return isNaN(id) ? null : id;
+  }
+
+  function ratingClass(val) {
+    return val >= 1.20 ? ' elite' : '';
+  }
+
+  function render(player) {
+    loadingEl.style.display = 'none';
+    errorEl.style.display = 'none';
+
+    document.title = player.pname + ' - CS 赛事数据';
+    bannerName.textContent = player.pname;
+
+    if (player.photoUrl) {
+      bannerPhoto.src = player.photoUrl;
+      bannerPhoto.alt = player.pname;
+      bannerPhoto.style.display = '';
+      photoPlaceholder.style.display = 'none';
+      bannerPhoto.onerror = function () {
+        this.style.display = 'none';
+        photoPlaceholder.textContent = player.pname.charAt(0).toUpperCase();
+        photoPlaceholder.style.display = '';
+      };
+    } else {
+      bannerPhoto.style.display = 'none';
+      photoPlaceholder.textContent = player.pname.charAt(0).toUpperCase();
+      photoPlaceholder.style.display = '';
+    }
+
+    bannerRank.textContent = player.rank > 0 ? '#' + player.rank + ' 排名' : '未排名';
+    bannerRating.textContent = player.playerRating.toFixed(2);
+    bannerRating.className = 'rating-badge' + ratingClass(player.playerRating);
+    bannerCountry.textContent = player.country || '国家未知';
+
+    if (player.tname && player.tid) {
+      bannerTeam.href = '/hltv/team/' + player.tid;
+      bannerTeam.style.display = '';
+      bannerTeamName.textContent = player.tname;
+      if (player.logoUrl) {
+        bannerTeamLogo.src = player.logoUrl;
+        bannerTeamLogo.style.display = '';
+        bannerTeamLogo.onerror = function () { this.style.display = 'none'; };
+      } else {
+        bannerTeamLogo.style.display = 'none';
+      }
+    } else {
+      bannerTeam.style.display = 'none';
+    }
+
+    document.getElementById('stat-rating').textContent = player.playerRating.toFixed(2);
+    document.getElementById('stat-rank').textContent = player.rank > 0 ? '#' + player.rank : '--';
+    document.getElementById('stat-team').textContent = player.tname || '--';
+    document.getElementById('stat-country').textContent = player.country || '--';
+
+    bannerEl.style.display = '';
+    statsBarEl.style.display = '';
+  }
+
+  function showError(msg) {
+    loadingEl.style.display = 'none';
+    bannerEl.style.display = 'none';
+    statsBarEl.style.display = 'none';
+    HLTV.createError(errorEl, msg || '选手信息加载失败', '请检查选手 ID 是否正确，或返回列表重试');
+  }
+
+  function load() {
+    var pid = getPlayerId();
+    if (pid === null) {
+      showError('无效的选手 ID');
+      return;
+    }
+
+    fetch(API_BASE + '/' + pid)
+      .then(function (res) {
+        if (!res.ok) {
+          throw new Error('HTTP ' + res.status);
+        }
+        return res.json();
+      })
+      .then(function (body) {
+        if (!body.success || body.msg) {
+          showError(body.msg || '加载失败');
+          return;
+        }
+        if (!body.data) {
+          showError('选手不存在');
+          return;
+        }
+        render(body.data);
+      })
+      .catch(function (err) {
+        console.error('选手详情加载失败:', err);
+        showError();
+      });
+  }
+
+  load();
+})();
+</script>
+
+</body>
+</html>
