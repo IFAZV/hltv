@@ -1,47 +1,80 @@
 ---
-description: HLTV 每条回复首行输出 Skill 调用状态（已调用则写明 skill 名）
+description: HLTV 每条回复开头输出学习模式与 Skill 状态（中间空一行；回复用中文，配置仍 on/off）
 alwaysApply: true
 ---
 
-# Skill 状态响应头
+# 回复状态头（学习模式 + Skill）
 
-每条回复的**第一行**必须是且仅是以下两种格式之一（不得省略、不得改写法）：
+每条回复**开头三行**为固定状态头：**第 1 行**学习模式 → **第 2 行空行** → **第 3 行** Skill（不得省略、不得改写法）；**第 4 行起**再写正文（可与正文之间再空一行）。
 
-| 第一行 | 含义 |
-|--------|------|
-| `[Skill] hltv-module-dev` | 本回合已读取并遵循 `.cursor/skills/hltv-module-dev/SKILL.md`（**新表竖切 / feature / F→B→R→T**） |
-| `[Skill] 未调用` | 未走模块竖切 skill（含 **fix/* 修 bug**、解释、改 rules、纯 Git 问答等） |
+## 第 1 行：学习模式（仅回复文案）
 
-**第二行起**再写正文（可空一行分隔）。
+本回合须 Read **`.cursor/skills/hltv-module-dev/learning-mode.md`** 中的 `learningMode`（配置值为 `on` | `off`），映射后第 1 行**必须且仅是**：
 
-## 标为 `hltv-module-dev` 的条件
+| 配置 `learningMode` | 回复第 1 行（固定格式） |
+|---------------------|-------------------------|
+| `on` | `[学习模式] 开启` |
+| `off` | `[学习模式] 关闭` |
+
+- **仅限回复**：配置文件、表格、提交说明等仍用 `on` / `off`；**不要**在回复第 1 行写 `[Learning] on` 或 `[学习模式] on`。
+- 用户在本回合要求**开启/关闭学习模式**时：先改 `learning-mode.md` 中的 `learningMode`，再按上表输出第 1 行。
+- 未 Read `learning-mode.md`：**禁止**臆测；可暂写 `[学习模式] 未知` 并说明将读取（应尽快改为「开启」或「关闭」）。
+
+## 第 2 行：空行（固定）
+
+- **必须**为完全空白的一行（无任何字符），用于分隔学习模式与 Skill。
+- **禁止**在第 2 行写 `[Skill]`、标点或空格以外的占位文字。
+
+## 第 3 行：Skill 调用
+
+| 第 3 行 | 含义 |
+|---------|------|
+| `[Skill] hltv-module-dev` | 本回合已 Read 并遵循 `.cursor/skills/hltv-module-dev/SKILL.md`（新表竖切 / feature / update 按层或竖切） |
+| `[Skill] 未调用` | 未走模块竖切 skill（fix、解释、改 rules、纯 Git 等） |
+
+### 标为 `hltv-module-dev` 的条件
 
 须**同时**满足：
 
-1. 用户说「**开发新模块**」，或任务为 **`feature/{表名}` 上的竖切**：F/B/R/T、联调、合并该 feature 进 master（见 `hltv-core.mdc` §四）；
+1. 用户说「**开发新模块**」「**开发某模块**」，或任务为 **`feature/{表名}` / `update/*` 上的竖切**（见 `hltv-core.mdc` §四）；
 2. 本回合已 Read **`SKILL.md`**（按需再读 `roadmap.md`、`checklist.md`、`git-workflow.md`、`docs/temp/{表名}-module-progress.md`）。
 
-**不算**竖切 skill（首行用 `未调用`）：
+**不算**竖切 skill（第 3 行用 `未调用`）：
 
-- 仅 **`fix/{scope}-*`** 修已有模块（改几文件、合 master）；
+- 仅 **`fix/{scope}-*`** 修已有模块；
 - 仅讨论 Git / 分支 / 提交格式；
 - 纯问答、改 rules、与表无关的 chore。
 
-若满足竖切条件 1 但未 Read `SKILL.md`：**禁止**标为已调用；先读 skill 或标 `未调用` 并说明将读取。
+若满足竖切条件 1 但未 Read `SKILL.md`：**禁止**标为已调用。
 
-## `未调用` 但仍须读 Git 文档
+### `未调用` 但仍须读 Git
 
-在 **`fix/*`、开分支、提交、合并 master`** 时：
+**`fix/*`、开分支、提交、合并 master`**：第 3 行 `[Skill] 未调用`，须 Read **`git-workflow.md`**。
 
-- 首行仍为 `[Skill] 未调用`；
-- 须 Read **`.cursor/skills/hltv-module-dev/git-workflow.md`**（及按需 `checklist.md` 的「合并前（fix）」）。
+### Skill 可选补充
 
-## 已调用时的可选补充
+`[Skill] hltv-module-dev（+ roadmap.md）` — 括号可选；skill 名须准确。
 
-`[Skill] hltv-module-dev（+ git-workflow.md）` — 括号可选；skill 名须准确。
+## 示例（开头三行）
+
+```
+[学习模式] 开启
+
+[Skill] 未调用
+```
+
+```
+[学习模式] 关闭
+
+[Skill] hltv-module-dev
+```
 
 ## 禁止
 
+- 省略第 1、2（空行）、3 行；学习模式与 Skill 紧挨无空行
+- 调换顺序（学习模式必须在 Skill **之上**）
+- 在第 1、2、3 行写问候语、标题或正文
+- 回复第 1 行使用 `[Learning]`、`on`/`off` 英文配置值
 - 未 Read `SKILL.md` 却写 `[Skill] hltv-module-dev`
 - 把 **fix 小改** 标成 `hltv-module-dev`
-- 第一行写问候语或标题；省略第一行
+- 在正文重复「当前学习模式：开启」等代替第 1 行（状态以第 1 行为准）

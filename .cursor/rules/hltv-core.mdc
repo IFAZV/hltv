@@ -109,10 +109,12 @@ public class TeamController {
 
 ## 四、模块开发（skill 与 Git）
 
+**开发模式（可开关）**：回复第 1 行 `[学习模式] 开启|关闭`，空行后第 3 行 `[Skill]`（见 `hltv-skill-status.mdc`）；配置仍为 `on`/`off`。
+
 | 任务类型 | 读取 |
 |----------|------|
-| **新模块竖切**（「开发新模块」、`feature/{表名}`、F/B/R/T） | `SKILL.md` + 按需 `roadmap.md`、`checklist.md`、`progress-template.md` |
-| **修已有模块**（`fix/{scope}-*`、提交、合 master） | `git-workflow.md` + 按需 checklist「合并前（fix）」 |
+| **新模块 / 按层竖切**（「开发新模块」「开发某模块」「开发 F/B…」、`feature/*`、`update/*`） | `SKILL.md` + 按需 `roadmap.md`、`checklist.md`、`progress-template.md` |
+| **修 bug**（`fix/{scope}-*`、提交、合 master） | `git-workflow.md` + 按需 checklist「合并前（fix）」 |
 | **合并 feature 进 master** | 上述竖切 skill + `git-workflow.md` + checklist「合并前（feature）」 |
 
 路径均相对于 `.cursor/skills/hltv-module-dev/`。首行 Skill 状态见 `hltv-skill-status.mdc`（fix 一般为 `未调用`，但仍须读 `git-workflow.md`）。

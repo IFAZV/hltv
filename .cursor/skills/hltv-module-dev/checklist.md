@@ -1,5 +1,13 @@
 # 模块开发检查清单
 
+## 开发模式（每次对话）
+
+- [ ] 已 Read [learning-mode.md](learning-mode.md)，回复开头为：`[学习模式] 开启|关闭` → **空行** → `[Skill] …`（非 `on`/`off`）
+- [ ] **`on`**：用户仅说「开发某模块」→ 只准备，无业务代码；指定层 → 只做该层后停止
+- [ ] **`off`**：用户说「开发某模块」→ 按序完成 F→B→R→T（未完成的步）
+- [ ] 用户说「开启/关闭学习模式」→ 已更新 `learning-mode.md` 中的 `learningMode`
+- [ ] 进度文件中仅勾选**本回合实际完成**的项
+
 ## 开新模块（`feature/{表名}`）
 
 - [ ] 已从 `master` 拉取最新并创建 `feature/{表名}`（见 [git-workflow.md](git-workflow.md)）
@@ -11,12 +19,12 @@
 - [ ] 已从 `master` 拉取最新并创建 `fix/{scope}-{简述}`
 - [ ] 改动范围仅限该 scope（及必要共享文件）
 
-## 竖切中（仅 `feature/*`）
+## 竖切中（`feature/*` / `update/*`，按用户指定的层验收）
 
-- [ ] F：Mock 完成；**未**改 `NginxSimulationFilter`
-- [ ] B：按 entity → dao → vo → service → controller，无跳层
-- [ ] R：`Controller` 完成后再配 Filter / nginx
-- [ ] T：Mock → 真实 API；`success` / `msg` / `data` 与页面路由已验
+- [ ] F（若本回合做 F）：Mock 完成；**未**改 `NginxSimulationFilter`
+- [ ] B（若本回合做 B）：仅已点名的 B1…B6；无跳层、未顺带做 F/R/T
+- [ ] R（若本回合做 R）：`Controller` 已完成后再配 Filter / nginx
+- [ ] T（若本回合做 T）：Mock → 真实 API；`success` / `msg` / `data` 与页面路由已验
 
 ## 合并前（feature）
 
@@ -37,6 +45,7 @@
 
 ## 禁止（再次强调）
 
+- **`on` 时**未指定层却一次做完 F→B→R→T
 - 跳过 `team` 做 `player_match_stat`
 - 全项目「先所有前端」
 - Controller 做页面路由
