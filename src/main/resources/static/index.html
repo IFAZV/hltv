@@ -248,6 +248,9 @@
   </section>
 </div>
 
+<footer id="site-footer"></footer>
+
+<script src="js/components.js"></script>
 <script>
 (function () {
   'use strict';
@@ -320,7 +323,12 @@
       if (!res.ok) throw new Error('HTTP ' + res.status);
       return res.json();
     })
-    .then(function (result) { return result.data; })
+    .then(function (body) {
+      if (!body.success || body.msg) {
+        throw new Error(body.msg || '加载失败');
+      }
+      return body.data;
+    })
     .then(render)
     .catch(function (err) {
       console.error('排名数据加载失败:', err);
@@ -328,10 +336,6 @@
     });
 })();
 </script>
-
-<footer id="site-footer"></footer>
-
-<script src="js/components.js"></script>
 <script src="js/main.js" defer></script>
 
 </body>
