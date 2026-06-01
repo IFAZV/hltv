@@ -56,7 +56,8 @@ CREATE TABLE tournament (
     team_num VARCHAR(20), -- 参赛队伍数量
     location VARCHAR(100), -- 举办地点
     series VARCHAR(100), -- 赛事系列
-    [type] VARCHAR(20), -- 是否为积分赛
+    -- type 字段存储赛事级别：Major / S-tier / A-tier / B-tier / C-tier（默认 A-tier）
+    [type] VARCHAR(20),
     status INT DEFAULT 0 -- 赛事状态 0未开始 1进行中 2已结束
 );
 GO
@@ -65,10 +66,12 @@ GO
 -- 4) tournament_team 赛事-队伍关系表
 -- =====================================
 CREATE TABLE tournament_team (
-    tid INT PRIMARY KEY,
+    tid INT NOT NULL,
     tournament_id INT NOT NULL,
     status INT DEFAULT 0, -- 状态 1正常 0已淘汰
     placement VARCHAR(100), -- 队伍排名 n阶段/八强/四强/冠亚季军
+    entry_stage VARCHAR(20), -- 加入比赛的阶段 S1/S2/S3
+    PRIMARY KEY (tid, tournament_id),
     FOREIGN KEY (tid) REFERENCES team(tid),
     FOREIGN KEY (tournament_id) REFERENCES tournament(tournament_id)
 );

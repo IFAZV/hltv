@@ -14,7 +14,7 @@
     { href: '#',              label: '比赛', key: 'match' },
     { href: '/hltv/team',     label: '战队', key: 'team' },
     { href: '/hltv/player',   label: '选手', key: 'player' },
-    { href: '#',              label: '赛事', key: 'event' }
+    { href: '/hltv/tournament', label: '赛事', key: 'tournament' }
   ];
 
   /* ================================================================

@@ -14,6 +14,8 @@ public interface TournamentMapper {
 
     Tournament selectTournamentByTournamentId(int tournamentId);
 
+    List<Tournament> selectAllTournaments();
+
     List<Tournament> selectTournamentByTournamentSeries(@Param("series") String series,@Param("offset") int offset,@Param("limit") int limit);
 
     int updateStatusByTournamentId(@Param("tournamentId") int tournamentId,@Param("status") int status);

@@ -5,6 +5,7 @@ public class TournamentTeam {
     private int tournamentId;
     private int status;
     private String placement;
+    private String entryStage;
 
     public int getTid() {
         return tid;
@@ -38,6 +39,14 @@ public class TournamentTeam {
         this.placement = placement;
     }
 
+    public String getEntryStage() {
+        return entryStage;
+    }
+
+    public void setEntryStage(String entryStage) {
+        this.entryStage = entryStage;
+    }
+
     @Override
     public String toString() {
         return "TournamentTeam{" +
@@ -45,6 +54,7 @@ public class TournamentTeam {
                 ", tournamentId=" + tournamentId +
                 ", status=" + status +
                 ", placement='" + placement + '\'' +
+                ", entryStage='" + entryStage + '\'' +
                 '}';
     }
 }

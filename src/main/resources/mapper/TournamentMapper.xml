@@ -23,6 +23,12 @@
         where tournament_id = #{tournamentId}
     </select>
 
+    <select id="selectAllTournaments" resultType="Tournament">
+        select <include refid="selectFields"></include>
+        from tournament
+        order by start_time desc
+    </select>
+
     <select id="selectTournamentByTournamentSeries" resultType="Tournament">
         select <include refid="selectFields"></include>
         from tournament

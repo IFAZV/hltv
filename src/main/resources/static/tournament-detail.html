@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<base href="/hltv/" />
+<title>赛事详情 - CS 赛事数据</title>
+<link rel="stylesheet" href="css/style.css" />
+<style>
+  .back-link {
+    display: inline-block;
+    margin-bottom: 20px;
+    color: var(--color-accent-primary, #ff6b6b);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+  .back-link:hover { text-decoration: underline; }
+
+  .detail-header {
+    margin-bottom: 28px;
+  }
+  .detail-title {
+    font-size: 1.8em;
+    font-weight: 800;
+    color: #1a1a2e;
+    margin-bottom: 10px;
+    line-height: 1.3;
+  }
+  .status-badge {
+    display: inline-block;
+    padding: 5px 14px;
+    border-radius: 14px;
+    font-size: 0.82em;
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+  .status-badge.s0 { background: rgba(149,165,166,0.2); color: #7f8c8d; }
+  .status-badge.s1 { background: rgba(46,204,113,0.18); color: #27ae60; }
+  .status-badge.s2 { background: rgba(52,152,219,0.18); color: #2980b9; }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 14px;
+    margin-bottom: 30px;
+  }
+  .info-item {
+    padding: 14px 16px;
+    border-radius: 10px;
+  }
+  .info-label {
+    font-size: 0.78em;
+    color: #95a5a6;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+  .info-value {
+    font-size: 0.95em;
+    font-weight: 600;
+    color: #2c3e50;
+  }
+
+  .section-title {
+    font-size: 1.15em;
+    font-weight: 700;
+    margin-bottom: 16px;
+    color: #1a1a2e;
+  }
+
+  .team-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+  }
+  .team-entry {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.2s;
+  }
+  .team-entry:hover {
+    transform: translateX(3px);
+  }
+  .team-logo {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+  .team-logo-ph {
+    width: 44px;
+    height: 44px;
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    color: #fff;
+    border-radius: 8px;
+    flex-shrink: 0;
+  }
+  .team-info { flex: 1; min-width: 0; }
+  .team-name {
+    font-weight: 600;
+    font-size: 0.95em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .team-placement {
+    font-size: 0.82em;
+    color: #7f8c8d;
+    margin-top: 2px;
+  }
+  /* 晋级/淘汰状态 */
+  .eliminated { opacity: 0.35; filter: grayscale(0.6); }
+  .advanced   { opacity: 1; box-shadow: 0 2px 12px rgba(46,204,113,0.12); }
+
+  /* Stage3 名次分层 */
+  .tier-champion {
+    opacity: 1;
+    background: linear-gradient(135deg, rgba(255,215,0,0.15) 0%, rgba(255,193,7,0.06) 100%);
+    border-left: 3px solid #ffc107;
+  }
+  .tier-runnerup {
+    opacity: 1;
+    background: linear-gradient(135deg, rgba(192,192,192,0.18) 0%, rgba(158,158,158,0.06) 100%);
+    border-left: 3px solid #9e9e9e;
+  }
+  .tier-semifinal {
+    opacity: 1;
+    background: linear-gradient(135deg, rgba(205,127,50,0.13) 0%, rgba(205,127,50,0.04) 100%);
+    border-left: 3px solid #cd7f32;
+  }
+  .tier-quarterfinal {
+    opacity: 0.85;
+    border-left: 3px solid rgba(0,0,0,0.12);
+  }
+
+  /* Major 三阶段布局 */
+  .major-stages-wrapper { margin-top: 10px; }
+  .stage-block {
+    margin-bottom: 32px;
+  }
+  .stage-header {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .stage-title {
+    font-size: 1.2em;
+    font-weight: 700;
+    color: #1a1a2e;
+  }
+  .stage-subtitle {
+    font-size: 0.82em;
+    color: #95a5a6;
+    font-weight: 500;
+  }
+  .stage-count {
+    font-size: 0.75em;
+    padding: 2px 10px;
+    border-radius: 10px;
+    font-weight: 600;
+  }
+  .stage-count.s1 { background: rgba(52,152,219,0.15); color: #2980b9; }
+  .stage-count.s2 { background: rgba(155,89,182,0.15); color: #9b59b6; }
+  .stage-count.s3 { background: rgba(230,126,34,0.15); color: #d35400; }
+  .stage-divider {
+    border: none;
+    border-top: 1px solid rgba(0,0,0,0.08);
+    margin: 0 0 28px 0;
+  }
+
+  /* 阶段选择按钮 */
+  .stage-selector {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .stage-btn {
+    padding: 10px 22px;
+    border: 1.5px solid rgba(0,0,0,0.12);
+    border-radius: 10px;
+    background: #fff;
+    font-size: 0.9em;
+    font-weight: 600;
+    color: #7f8c8d;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .stage-btn:hover {
+    border-color: var(--color-accent-primary, #ff6b6b);
+    color: var(--color-accent-primary, #ff6b6b);
+  }
+  .stage-btn.active {
+    background: var(--color-accent-primary, #ff6b6b);
+    border-color: var(--color-accent-primary, #ff6b6b);
+    color: #fff;
+  }
+  .stage-btn .btn-count {
+    font-size: 0.78em;
+    opacity: 0.8;
+    margin-left: 4px;
+  }
+</style>
+</head>
+<body>
+
+<header id="site-header"></header>
+
+<div class="container">
+
+  <a class="back-link fade" href="/hltv/tournament">&larr; 返回赛事列表</a>
+
+  <div id="loading" class="status-message fade">
+    <div class="spinner"></div>
+    <div>正在加载赛事详情...</div>
+  </div>
+  <div id="error" class="status-message error fade" style="display:none;"></div>
+
+  <div id="detail-content" style="display:none;">
+    <section class="detail-header fade">
+      <div class="detail-title" id="t-name"></div>
+      <div class="status-badge" id="t-status"></div>
+      <div class="info-grid" id="t-info"></div>
+    </section>
+
+    <section class="fade">
+      <div id="non-major-section">
+        <div class="section-title">参赛队伍 <span class="count-badge" id="team-count" style="font-size:0.75em;padding:2px 8px;background:rgba(155,89,182,0.15);color:#9b59b6;border-radius:10px;margin-left:6px;">0</span></div>
+        <div id="teams-empty" class="status-message fade" style="display:none;padding:30px;"></div>
+        <div class="team-list" id="team-list"></div>
+      </div>
+      <div id="major-stages-section" style="display:none;">
+        <div class="stage-selector" id="stage-selector"></div>
+        <div id="stage-content"></div>
+      </div>
+    </section>
+  </div>
+
+</div>
+
+<footer id="site-footer"></footer>
+
+<script src="js/components.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  HLTV.renderHeader('tournament');
+  HLTV.renderFooter();
+
+  var STATUS_LABEL = { 0: '未开始', 1: '进行中', 2: '已结束' };
+  var esc = HLTV.escapeHtml;
+
+  var loadingEl  = document.getElementById('loading');
+  var errorEl    = document.getElementById('error');
+  var contentEl  = document.getElementById('detail-content');
+  var nameEl     = document.getElementById('t-name');
+  var statusEl   = document.getElementById('t-status');
+  var infoEl     = document.getElementById('t-info');
+  var teamListEl = document.getElementById('team-list');
+  var teamsEmpty = document.getElementById('teams-empty');
+  var teamCount  = document.getElementById('team-count');
+  var nonMajorSection = document.getElementById('non-major-section');
+  var majorSection    = document.getElementById('major-stages-section');
+  var stageSelector   = document.getElementById('stage-selector');
+  var stageContent    = document.getElementById('stage-content');
+
+  function getTournamentId() {
+    var parts = window.location.pathname.replace(/\/+$/, '').split('/');
+    var last = parts[parts.length - 1];
+    var id = parseInt(last, 10);
+    return isNaN(id) ? 0 : id;
+  }
+
+  function formatDateRange(start, end) {
+    if (!start) return '日期待定';
+    if (!end || start === end) return start;
+    return start + ' ~ ' + end;
+  }
+
+  function buildInfoItem(label, value) {
+    return '<div class="info-item frosted">' +
+      '<div class="info-label">' + esc(label) + '</div>' +
+      '<div class="info-value">' + esc(value) + '</div>' +
+    '</div>';
+  }
+
+  // 名次标签中文映射
+  var PLACEMENT_LABEL = {
+    'CH': '冠军', 'RU': '亚军', 'SF': '四强', 'QF': '八强',
+    'S3': '季后赛', 'S2': '淘汰赛', 'S1': '揭幕战', '—': '—'
+  };
+
+  // 判断队伍在当前阶段是「晋级」还是「淘汰」
+  function getTeamStatusClass(placement, stageIndex) {
+    var pl = placement || '';
+    if (stageIndex === 0) {
+      // Stage 1 (Opening): 非 S1 即晋级到 S2
+      return pl !== 'S1' ? 'advanced' : 'eliminated';
+    }
+    if (stageIndex === 1) {
+      // Stage 2 (Elimination): S3/QF/SF/RU/CH 即晋级到季后赛
+      return (pl === 'S3' || pl === 'QF' || pl === 'SF' || pl === 'RU' || pl === 'CH') ? 'advanced' : 'eliminated';
+    }
+    // Stage 3 (Playoffs): 冠亚军/四强/八强分层
+    switch (pl) {
+      case 'CH': return 'tier-champion';
+      case 'RU': return 'tier-runnerup';
+      case 'SF': return 'tier-semifinal';
+      default:   return 'tier-quarterfinal';  // QF/S3 = 八强
+    }
+  }
+
+  function buildTeamEntry(team, stageIndex) {
+    var a = document.createElement('a');
+    var tierClass;
+    if (stageIndex != null) {
+      tierClass = getTeamStatusClass(team.placement, stageIndex);
+    } else {
+      // 非 Major 视图：沿用 status 字段
+      tierClass = team.status === 0 ? 'eliminated' : 'advanced';
+    }
+    a.className = 'team-entry frosted ' + tierClass;
+    a.href = '/hltv/team/' + team.tid;
+
+    var logoHtml;
+    if (team.logoUrl) {
+      logoHtml = '<img class="team-logo" src="' + esc(team.logoUrl) + '" alt="" loading="lazy" onerror="var p=document.createElement(\'div\');p.className=\'team-logo-ph\';p.textContent=\'' + esc((team.tname || '?').charAt(0).toUpperCase()) + '\';this.replaceWith(p);" />';
+    } else {
+      logoHtml = '<div class="team-logo-ph">' + esc((team.tname || '?').charAt(0).toUpperCase()) + '</div>';
+    }
+
+    var placementText = PLACEMENT_LABEL[team.placement] || team.placement || '—';
+
+    a.innerHTML = logoHtml +
+      '<div class="team-info">' +
+        '<div class="team-name">' + esc(team.tname || '未知战队') + '</div>' +
+        '<div class="team-placement">' + esc(placementText) + '</div>' +
+      '</div>';
+
+    return a;
+  }
+
+  function renderTeamList(container, teams, stageIndex) {
+    container.innerHTML = '';
+    if (!teams || teams.length === 0) {
+      container.innerHTML = '<div class="status-message fade" style="padding:20px;">暂无队伍数据</div>';
+      return;
+    }
+    var frag = document.createDocumentFragment();
+    teams.forEach(function (t) {
+      frag.appendChild(buildTeamEntry(t, stageIndex));
+    });
+    container.appendChild(frag);
+  }
+
+  var STAGE_COUNT_CLASS = ['', 's1', 's2', 's3'];
+
+  function renderMajor(majorData, detailData) {
+    loadingEl.style.display = 'none';
+    contentEl.style.display = '';
+
+    nameEl.textContent = majorData.tournamentName || '未知赛事';
+    statusEl.textContent = 'Major';
+    statusEl.className = 'status-badge s1';
+
+    infoEl.innerHTML =
+      buildInfoItem('比赛日期', formatDateRange(detailData.startTime, detailData.endTime)) +
+      buildInfoItem('参赛队伍', (detailData.teamNum || '?') + ' 支队伍') +
+      buildInfoItem('举办地点', detailData.location || '待定');
+
+    nonMajorSection.style.display = 'none';
+    majorSection.style.display = '';
+
+    var stages = majorData.stages || [];
+    stageSelector.innerHTML = '';
+    stageContent.innerHTML = '';
+
+    if (stages.length === 0) {
+      stageContent.innerHTML = '<div class="status-message fade" style="padding:20px;">暂无阶段数据</div>';
+      return;
+    }
+
+    // 构建阶段选择按钮
+    stages.forEach(function (stage, idx) {
+      var btn = document.createElement('button');
+      btn.className = 'stage-btn' + (idx === 0 ? ' active' : '');
+      btn.innerHTML = esc(stage.stageLabel || stage.stageName || ('Stage ' + (idx + 1))) +
+        '<span class="btn-count">' + String((stage.teams || []).length) + ' 队</span>';
+      btn.setAttribute('data-index', idx);
+      btn.addEventListener('click', function () {
+        switchStage(idx, stages);
+      });
+      stageSelector.appendChild(btn);
+    });
+
+    // 默认展示第一个阶段
+    renderStageBlock(stages[0], 0);
+  }
+
+  function switchStage(idx, stages) {
+    var buttons = stageSelector.querySelectorAll('.stage-btn');
+    buttons.forEach(function (btn, i) {
+      btn.classList.toggle('active', i === idx);
+    });
+    renderStageBlock(stages[idx], idx);
+  }
+
+  function renderStageBlock(stage, idx) {
+    stageContent.innerHTML = '';
+
+    var block = document.createElement('div');
+    block.className = 'stage-block';
+
+    var header = document.createElement('div');
+    header.className = 'stage-header';
+
+    var title = document.createElement('span');
+    title.className = 'stage-title';
+    title.textContent = stage.stageName || ('Stage ' + (idx + 1));
+
+    var subtitle = document.createElement('span');
+    subtitle.className = 'stage-subtitle';
+    subtitle.textContent = stage.stageLabel || '';
+
+    var count = document.createElement('span');
+    count.className = 'stage-count ' + (STAGE_COUNT_CLASS[idx + 1] || '');
+    count.textContent = String((stage.teams || []).length) + ' 队';
+
+    header.appendChild(title);
+    header.appendChild(subtitle);
+    header.appendChild(count);
+
+    var list = document.createElement('div');
+    list.className = 'team-list';
+    renderTeamList(list, stage.teams, idx);
+
+    block.appendChild(header);
+    block.appendChild(list);
+    stageContent.appendChild(block);
+  }
+
+  function render(data) {
+    loadingEl.style.display = 'none';
+    contentEl.style.display = '';
+
+    nameEl.textContent = data.tournamentName || '未知赛事';
+    statusEl.textContent = STATUS_LABEL[data.status] || '未知';
+    statusEl.className = 'status-badge s' + (data.status != null ? data.status : 0);
+
+    infoEl.innerHTML =
+      buildInfoItem('比赛日期', formatDateRange(data.startTime, data.endTime)) +
+      buildInfoItem('参赛队伍', (data.teamNum || '?') + ' 支队伍') +
+      buildInfoItem('举办地点', data.location || '待定');
+
+    if (data.type === 'Major') {
+      // Major 赛事：加载三阶段布局
+      loadMajorStages(data);
+      return;
+    }
+
+    // 非 Major：展示普通队伍列表
+    majorSection.style.display = 'none';
+    nonMajorSection.style.display = '';
+
+    var teams = data.teams || [];
+    teamListEl.innerHTML = '';
+    teamCount.textContent = String(teams.length);
+
+    if (teams.length === 0) {
+      HLTV.createEmpty(teamsEmpty, '暂无参赛队伍数据');
+      teamsEmpty.style.display = '';
+      return;
+    }
+
+    // 按名次排序（CH > RU > SF > QF > ...）
+    var PLACEMENT_RANK = { 'CH':1, 'RU':2, 'SF':3, 'QF':4, 'S3':5, 'S2':6, 'S1':7 };
+    teams.sort(function(a, b) {
+      return (PLACEMENT_RANK[a.placement] || 99) - (PLACEMENT_RANK[b.placement] || 99);
+    });
+
+    teamsEmpty.style.display = 'none';
+    renderTeamList(teamListEl, teams);
+  }
+
+  function loadMajorStages(detailData) {
+    var id = getTournamentId();
+    fetch('/hltv/api/tournament/' + id + '/major-stages')
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (body) {
+        if (!body.success || body.msg) {
+          showError(body.msg || 'Major 阶段数据加载失败');
+          return;
+        }
+        renderMajor(body.data, detailData);
+      })
+      .catch(function (err) {
+        console.error('Major 阶段数据加载失败:', err);
+        showError('Major 阶段数据加载失败');
+      });
+  }
+
+  function showError(msg) {
+    loadingEl.style.display = 'none';
+    contentEl.style.display = 'none';
+    HLTV.createError(errorEl, msg || '赛事详情加载失败');
+  }
+
+  function load() {
+    var id = getTournamentId();
+    if (!id) {
+      showError('无效的赛事 ID');
+      return;
+    }
+
+    fetch('/hltv/api/tournament/' + id)
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (body) {
+        if (!body.success || body.msg) {
+          showError(body.msg || '加载失败');
+          return;
+        }
+        render(body.data);
+      })
+      .catch(function (err) {
+        console.error('赛事详情加载失败:', err);
+        showError();
+      });
+  }
+
+  load();
+})();
+</script>
+
+</body>
+</html>

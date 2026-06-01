@@ -63,6 +63,18 @@ public class NginxSimulationFilter extends OncePerRequestFilter {
             return;
         }
 
+        // ── 6. SPA 路由模拟：/tournament → tournament.html ──
+        if ("/tournament".equals(path)) {
+            request.getRequestDispatcher("/tournament.html").forward(request, response);
+            return;
+        }
+
+        // ── 7. SPA 路由模拟：/tournament/{id} → tournament-detail.html ──
+        if (path.matches("/tournament/\\d+")) {
+            request.getRequestDispatcher("/tournament-detail.html").forward(request, response);
+            return;
+        }
+
         // 不匹配以上规则的请求（静态资源、首页等）直接放行
         chain.doFilter(request, response);
     }

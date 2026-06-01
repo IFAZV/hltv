@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<base href="/hltv/" />
+<title>赛事列表 - CS 赛事数据</title>
+<link rel="stylesheet" href="css/style.css" />
+<style>
+  .page-title {
+    font-size: 1.6em;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .page-subtitle {
+    color: #7f8c8d;
+    font-size: 0.9em;
+    margin-bottom: 20px;
+  }
+  .count-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, rgba(155,89,182,0.2), rgba(155,89,182,0.08));
+    color: #9b59b6;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 0.85em;
+    font-weight: 600;
+    margin-left: 8px;
+  }
+
+  /* 筛选栏 */
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .filter-btn {
+    padding: 8px 18px;
+    border-radius: 20px;
+    border: 1px solid rgba(0,0,0,0.08);
+    background: rgba(255,255,255,0.5);
+    color: #7f8c8d;
+    font-size: 0.85em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+  .filter-btn:hover { color: #555; }
+  .filter-btn.active {
+    background: #9b59b6;
+    color: #fff;
+    border-color: #9b59b6;
+    box-shadow: 0 4px 12px rgba(155,89,182,0.35);
+  }
+
+  /* 赛事卡片网格 */
+  .tournament-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 18px;
+  }
+  .tournament-card {
+    display: block;
+    padding: 20px 22px;
+    border-radius: 12px;
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .tournament-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+  }
+  .tournament-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .tournament-name {
+    font-size: 1.05em;
+    font-weight: 700;
+    color: #1a1a2e;
+    line-height: 1.35;
+  }
+  .status-badge {
+    flex-shrink: 0;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 0.75em;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .status-badge.s0 { background: rgba(149,165,166,0.2); color: #7f8c8d; }
+  .status-badge.s1 { background: rgba(46,204,113,0.18); color: #27ae60; }
+  .status-badge.s2 { background: rgba(52,152,219,0.18); color: #2980b9; }
+
+  .tournament-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.88em;
+    color: #7f8c8d;
+  }
+  .meta-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .meta-icon {
+    width: 16px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .series-tag {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 3px 10px;
+    border-radius: 8px;
+    background: rgba(155,89,182,0.12);
+    color: #9b59b6;
+    font-size: 0.78em;
+    font-weight: 600;
+  }
+
+  @media (max-width: 600px) {
+    .tournament-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header id="site-header"></header>
+
+<div class="container">
+
+  <section class="fade">
+    <div class="page-title">
+      赛事列表
+      <span class="count-badge" id="tournament-count">0</span>
+    </div>
+    <div class="page-subtitle">CS 职业赛事一览 · 按开始时间排序</div>
+  </section>
+
+  <div class="filter-bar fade">
+    <button class="filter-btn active" data-filter="all">全部</button>
+    <button class="filter-btn" data-filter="0">未开始</button>
+    <button class="filter-btn" data-filter="1">进行中</button>
+    <button class="filter-btn" data-filter="2">已结束</button>
+  </div>
+
+  <div id="loading" class="status-message fade">
+    <div class="spinner"></div>
+    <div>正在加载赛事数据...</div>
+  </div>
+  <div id="error" class="status-message error fade" style="display:none;"></div>
+  <div id="empty" class="status-message fade" style="display:none;"></div>
+
+  <div class="tournament-grid fade" id="tournament-grid" style="display:none;"></div>
+
+</div>
+
+<footer id="site-footer"></footer>
+
+<script src="js/components.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  HLTV.renderHeader('tournament');
+  HLTV.renderFooter();
+
+  var API_URL = '/hltv/api/tournament/list';
+  var USE_MOCK = false;
+
+  var MOCK_DATA = [
+    { tournamentId: 1, tournamentName: 'IEM Katowice 2025', startTime: '2025-02-03', endTime: '2025-02-09', teamNum: 16, location: 'Katowice, Poland', series: 'IEM', type: 'Ranked', status: 2 },
+    { tournamentId: 2, tournamentName: 'ESL Pro League Season 21', startTime: '2025-03-10', endTime: '2025-03-23', teamNum: 16, location: 'Malta', series: 'ESL Pro League', type: 'Ranked', status: 2 },
+    { tournamentId: 3, tournamentName: 'BLAST Premier World Final 2025', startTime: '2025-12-10', endTime: '2025-12-14', teamNum: 8, location: 'Singapore', series: 'BLAST', type: 'Ranked', status: 1 },
+    { tournamentId: 4, tournamentName: 'StarLadder Budapest Major 2025', startTime: '2025-12-04', endTime: '2025-12-14', teamNum: 16, location: 'Budapest, Hungary', series: 'Major', type: 'Ranked', status: 0 }
+  ];
+
+  var STATUS_LABEL = { 0: '未开始', 1: '进行中', 2: '已结束' };
+
+  var loadingEl = document.getElementById('loading');
+  var errorEl   = document.getElementById('error');
+  var emptyEl   = document.getElementById('empty');
+  var gridEl    = document.getElementById('tournament-grid');
+  var countEl   = document.getElementById('tournament-count');
+  var filterBtns = document.querySelectorAll('.filter-btn');
+
+  var allData = [];
+  var currentFilter = 'all';
+
+  var esc = HLTV.escapeHtml;
+
+  function formatDateRange(start, end) {
+    if (!start) return '日期待定';
+    if (!end || start === end) return start;
+    return start + ' ~ ' + end;
+  }
+
+  function buildCard(t) {
+    var a = document.createElement('a');
+    a.className = 'tournament-card frosted';
+    a.href = '/hltv/tournament/' + t.tournamentId;
+    a.setAttribute('data-status', String(t.status));
+
+    a.innerHTML =
+      '<div class="tournament-card-header">' +
+        '<div class="tournament-name">' + esc(t.tournamentName) + '</div>' +
+        '<span class="status-badge s' + t.status + '">' + esc(STATUS_LABEL[t.status] || '未知') + '</span>' +
+      '</div>' +
+      '<div class="tournament-meta">' +
+        '<div class="meta-row"><span class="meta-icon">&#128197;</span><span>' + esc(formatDateRange(t.startTime, t.endTime)) + '</span></div>' +
+        '<div class="meta-row"><span class="meta-icon">&#128205;</span><span>' + esc(t.location || '地点待定') + '</span></div>' +
+        '<div class="meta-row"><span class="meta-icon">&#128101;</span><span>' + (t.teamNum || '?') + ' 支队伍</span></div>' +
+      '</div>' +
+      (t.series ? '<span class="series-tag">' + esc(t.series) + '</span>' : '');
+
+    return a;
+  }
+
+  function filterData(data, filter) {
+    if (filter === 'all') return data;
+    var status = parseInt(filter, 10);
+    return data.filter(function (t) { return t.status === status; });
+  }
+
+  function render(data) {
+    loadingEl.style.display = 'none';
+    errorEl.style.display = 'none';
+    emptyEl.style.display = 'none';
+    gridEl.innerHTML = '';
+
+    var filtered = filterData(data, currentFilter);
+
+    if (!filtered || filtered.length === 0) {
+      HLTV.createEmpty(emptyEl, currentFilter === 'all' ? '暂无赛事数据' : '该状态下暂无赛事');
+      gridEl.style.display = 'none';
+      countEl.textContent = '0';
+      return;
+    }
+
+    countEl.textContent = String(filtered.length);
+    gridEl.style.display = '';
+
+    var fragment = document.createDocumentFragment();
+    filtered.forEach(function (t) {
+      fragment.appendChild(buildCard(t));
+    });
+    gridEl.appendChild(fragment);
+  }
+
+  function showError(msg) {
+    loadingEl.style.display = 'none';
+    gridEl.style.display = 'none';
+    emptyEl.style.display = 'none';
+    HLTV.createError(errorEl, msg || '赛事数据加载失败');
+    countEl.textContent = '0';
+  }
+
+  filterBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      filterBtns.forEach(function (b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      currentFilter = btn.getAttribute('data-filter');
+      render(allData);
+    });
+  });
+
+  function load() {
+    if (USE_MOCK) {
+      allData = MOCK_DATA;
+      render(allData);
+      return;
+    }
+
+    fetch(API_URL)
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (body) {
+        if (!body.success || body.msg) {
+          showError(body.msg || '加载失败');
+          return;
+        }
+        allData = body.data || [];
+        render(allData);
+      })
+      .catch(function (err) {
+        console.error('赛事数据加载失败:', err);
+        showError();
+      });
+  }
+
+  load();
+})();
+</script>
+
+</body>
+</html>

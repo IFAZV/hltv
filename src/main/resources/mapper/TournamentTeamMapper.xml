@@ -5,16 +5,16 @@
 <mapper namespace="me.zzyrdcwh.hltv.dao.TournamentTeamMapper">
 
     <sql id="insertFields">
-        tid,tournament_id,status,placement
+        tid,tournament_id,status,placement,entry_stage
     </sql>
 
     <sql id="selectFields">
-        tid,tournament_id,status,placement
+        tid,tournament_id,status,placement,entry_stage
     </sql>
 
     <insert id="insertTournamentTeam" parameterType="TournamentTeam">
         insert into tournament_team(<include refid="insertFields"></include>)
-        values(#{tid}, #{tournamentId}, #{status}, #{placement})
+        values(#{tid}, #{tournamentId}, #{status}, #{placement}, #{entryStage})
     </insert>
 
     <select id="selectTournamentTeamByTournamentId" resultType="TournamentTeam">
