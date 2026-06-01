@@ -5,10 +5,16 @@ import me.zzyrdcwh.hltv.entity.Team;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import java.util.List;
+
 @Mapper
 public interface MatchesMapper {
 
     int insertMatch(Matches matches);
+
+    List<Matches> selectAllMatches();
+
+    List<Matches> selectMatchesByTournamentId(@Param("tournamentId") int tournamentId);
 
     Matches selectMatchByMatchId(int matchId);
 

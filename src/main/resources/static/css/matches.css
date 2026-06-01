@@ -1,0 +1,138 @@
+/* 比赛卡片（赛事详情内嵌，紧凑网格） */
+.match-subsection { margin-bottom: 24px; }
+.subsection-title {
+  font-size: 1.05em;
+  font-weight: 700;
+  margin: 0 0 12px;
+  color: #1a1a2e;
+}
+.match-group-title {
+  font-size: 0.88em;
+  font-weight: 700;
+  color: #7f8c8d;
+  margin: 14px 0 8px;
+}
+.match-group-title:first-child { margin-top: 0; }
+.match-empty-hint {
+  font-size: 0.85em;
+  color: #95a5a6;
+  padding: 10px 0;
+  margin: 0;
+}
+.match-date-heading {
+  font-size: 0.8em;
+  font-weight: 700;
+  color: #7f8c8d;
+  margin: 12px 0 6px;
+  grid-column: 1 / -1;
+  padding-left: 4px;
+  border-left: 3px solid #3498db;
+}
+.match-date-heading:first-child { margin-top: 0; }
+.match-card-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+  margin-bottom: 6px;
+}
+@media (min-width: 1100px) {
+  .match-card-list { grid-template-columns: repeat(4, 1fr); }
+}
+.match-card {
+  padding: 10px 10px 8px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  outline: none;
+}
+.match-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+.match-card:focus,
+.match-card:focus-visible {
+  outline: none;
+}
+.match-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 6px;
+  font-size: 0.68em;
+  color: #95a5a6;
+}
+.stage-tag {
+  background: rgba(155,89,182,0.12);
+  color: #8e44ad;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-weight: 700;
+  font-size: 0.95em;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stage-tag.playoff { background: rgba(231,76,60,0.1); color: #c0392b; }
+.match-versus {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex: 1;
+}
+.match-team {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+}
+.match-team img { width: 28px; height: 28px; object-fit: contain; }
+.match-team-name {
+  font-weight: 700;
+  font-size: 0.72em;
+  text-align: center;
+  line-height: 1.2;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  max-width: 100%;
+  color: #2c3e50;
+  text-decoration: none;
+}
+.match-team-name:hover { color: #3498db; }
+.match-team.winner .match-team-name { color: #27ae60; }
+.match-score {
+  font-size: 1.05em;
+  font-weight: 800;
+  color: #2c3e50;
+  flex-shrink: 0;
+  padding: 0 2px;
+}
+.match-time-line {
+  text-align: center;
+  margin-top: 6px;
+  font-size: 0.68em;
+  color: #bdc3c7;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.match-card .status-badge {
+  padding: 1px 5px;
+  border-radius: 6px;
+  font-size: 0.9em;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.match-card .status-badge.s0 { background: #ecf0f1; color: #7f8c8d; }
+.match-card .status-badge.s1 { background: #fef9e7; color: #f39c12; }
+.match-card .status-badge.s2 { background: #eafaf1; color: #27ae60; }

@@ -12,6 +12,7 @@ public class Tournament {
     private String location;
     private String series;
     private String type;
+    private String photoUrl;
     private int status;
 
     public int getTournamentId() {
@@ -78,6 +79,14 @@ public class Tournament {
         this.type = type;
     }
 
+    public String getPhotoUrl() {
+        return photoUrl;
+    }
+
+    public void setPhotoUrl(String photoUrl) {
+        this.photoUrl = photoUrl;
+    }
+
     public int getStatus() {
         return status;
     }
@@ -97,6 +106,7 @@ public class Tournament {
                 ", location='" + location + '\'' +
                 ", series='" + series + '\'' +
                 ", type='" + type + '\'' +
+                ", photoUrl='" + photoUrl + '\'' +
                 ", status=" + status +
                 '}';
     }

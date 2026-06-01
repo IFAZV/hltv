@@ -1,7 +1,9 @@
 package me.zzyrdcwh.hltv.controller;
 
 import me.zzyrdcwh.hltv.result.Result;
+import me.zzyrdcwh.hltv.service.MatchesService;
 import me.zzyrdcwh.hltv.service.TournamentService;
+import me.zzyrdcwh.hltv.vo.MatchesVO;
 import me.zzyrdcwh.hltv.vo.TournamentDetailVO;
 import me.zzyrdcwh.hltv.vo.TournamentMajorVO;
 import me.zzyrdcwh.hltv.vo.TournamentVO;
@@ -19,6 +21,9 @@ public class TournamentController {
 
     @Autowired
     private TournamentService tournamentService;
+
+    @Autowired
+    private MatchesService matchesService;
 
     /**
      * 获取全部赛事列表（按开始时间降序）
@@ -51,5 +56,16 @@ public class TournamentController {
             return Result.fail("赛事不存在");
         }
         return Result.success(stages);
+    }
+
+    /**
+     * 获取指定赛事下的全部比赛（按比赛时间降序）
+     */
+    @GetMapping("/{tournamentId}/matches")
+    public Result<List<MatchesVO>> matches(@PathVariable int tournamentId) {
+        if (tournamentService.getTournamentById(tournamentId) == null) {
+            return Result.fail("赛事不存在");
+        }
+        return Result.success(matchesService.getMatchesByTournamentId(tournamentId));
     }
 }

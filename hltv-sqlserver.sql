@@ -58,6 +58,7 @@ CREATE TABLE tournament (
     series VARCHAR(100), -- 赛事系列
     -- type 字段存储赛事级别：Major / S-tier / A-tier / B-tier / C-tier（默认 A-tier）
     [type] VARCHAR(20),
+    photo_url VARCHAR(255), -- 赛事宣传图/海报（同 player.photo_url）
     status INT DEFAULT 0 -- 赛事状态 0未开始 1进行中 2已结束
 );
 GO
@@ -90,7 +91,7 @@ CREATE TABLE [matches] (
     winner_tid INT, -- 胜者id
     match_time DATETIME NOT NULL,
     bo_n INT, -- 赛制
-    match_stage VARCHAR(50), -- 比赛阶段 阶段n/八强/四强/半决/总决
+    match_stage VARCHAR(50), -- 比赛阶段 S1|S2|S3 瑞士轮, QF|SF|GF 季后赛
     status INT DEFAULT 0, -- 比赛状态 0未开始 1进行中 2已结束
     FOREIGN KEY (tid1) REFERENCES team(tid),
     FOREIGN KEY (tid2) REFERENCES team(tid),
@@ -122,17 +123,12 @@ CREATE TABLE player_match_stat (
     match_id INT NOT NULL, -- 大局id
     stat_id INT NOT NULL, -- 小局id
     pid INT NOT NULL, -- 选手id
-    kd FLOAT, -- 数据↓
-    mks INT,
-    kast INT,
-    one_vs_x INT,
     [kill] INT,
-    headshot INT,
-    assist INT,
     death INT,
+    kast INT,
     adr FLOAT,
     swing FLOAT,
-    rating FLOAT, -- 数据↑
+    rating FLOAT,
     FOREIGN KEY (match_id) REFERENCES [matches](match_id),
     FOREIGN KEY (stat_id) REFERENCES match_stat(stat_id),
     FOREIGN KEY (pid) REFERENCES player(pid)

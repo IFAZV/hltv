@@ -5,13 +5,24 @@
 <mapper namespace="me.zzyrdcwh.hltv.dao.MatchStatMapper">
 
     <sql id="selectFields">
+        stat_id,map_name,team1_round,team2_round,winning_tid,match_id
+    </sql>
+
+    <sql id="insertFields">
         map_name,team1_round,team2_round,winning_tid,match_id
     </sql>
 
     <insert id="insertMatchStat" parameterType="MatchStat" useGeneratedKeys="true" keyProperty="statId" keyColumn="stat_id">
-        insert into match_stat(<include refid="selectFields"></include>)
+        insert into match_stat(<include refid="insertFields"></include>)
         values(#{mapName},#{team1Round},#{team2Round},#{winningTid},#{matchId})
     </insert>
+
+    <select id="selectMatchStatsByMatchId" resultType="MatchStat">
+        select <include refid="selectFields"></include>
+        from match_stat
+        where match_id = #{matchId}
+        order by stat_id
+    </select>
 
     <select id="selectMatchStatByStatId" resultType="MatchStat">
         select <include refid="selectFields"></include>

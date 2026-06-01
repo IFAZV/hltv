@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<base href="/hltv/" />
+<title>比赛详情 - CS 赛事数据</title>
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/match-detail.css" />
+</head>
+<body>
+
+<header id="site-header"></header>
+
+<main class="container fade match-detail-page">
+  <a class="back-link" id="back-link" href="/hltv/tournament">&larr; 返回赛事列表</a>
+
+  <div id="loading" class="status-message fade">
+    <div class="spinner"></div>
+    <div>正在加载比赛详情...</div>
+  </div>
+  <div id="error" class="status-message fade" style="display:none;"></div>
+
+  <div id="content" style="display:none;">
+    <div class="md-header frosted" id="match-header"></div>
+    <section class="md-maps-section" id="maps-section" style="display:none;">
+      <h2 class="md-section-title">
+        地图数据
+        <span class="md-section-count" id="maps-count"></span>
+      </h2>
+      <div id="maps-container"></div>
+    </section>
+    <div id="no-maps" class="md-no-maps frosted" style="display:none;">暂无地图小局数据</div>
+  </div>
+</main>
+
+<footer id="site-footer"></footer>
+
+<script src="js/components.js"></script>
+<script src="js/matches-common.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var M = window.HLTV_MATCH;
+  var esc = HLTV.escapeHtml;
+  var matchId = (function () {
+    var parts = window.location.pathname.split('/');
+    var last = parts[parts.length - 1];
+    var id = parseInt(last, 10);
+    return isNaN(id) ? 0 : id;
+  })();
+
+  HLTV.renderHeader('tournament');
+  HLTV.renderFooter();
+
+  var loadingEl = document.getElementById('loading');
+  var errorEl = document.getElementById('error');
+  var contentEl = document.getElementById('content');
+  var headerEl = document.getElementById('match-header');
+  var mapsSectionEl = document.getElementById('maps-section');
+  var mapsCountEl = document.getElementById('maps-count');
+  var mapsEl = document.getElementById('maps-container');
+  var noMapsEl = document.getElementById('no-maps');
+
+  function stageChipHtml(code) {
+    var cls = M.isPlayoffStage(code) ? 'md-chip stage playoff' : 'md-chip stage';
+    return '<span class="' + cls + '">' + esc(M.stageLabel(code)) + '</span>';
+  }
+
+  function renderHeader(m) {
+    var t1Win = M.isWinner(m, 1);
+    var t2Win = M.isWinner(m, 2);
+    var tourPart = m.tournamentId
+      ? '<a class="md-tournament-link" href="/hltv/tournament/' + m.tournamentId + '">' +
+          esc(m.tournamentName || '') + '</a>'
+      : '<span class="md-tournament-link">' + esc(m.tournamentName || '') + '</span>';
+
+    headerEl.innerHTML =
+      '<div class="md-meta-row">' +
+        tourPart +
+        stageChipHtml(m.matchStage) +
+        '<span class="md-chip">BO' + m.boN + '</span>' +
+        (m.matchTime ? '<span class="md-chip time">' + esc(M.formatMatchTime(m.matchTime)) + '</span>' : '') +
+        '<span class="md-status s' + m.status + '">' + esc(M.STATUS_LABEL[m.status] || '') + '</span>' +
+      '</div>' +
+      '<div class="md-scoreboard">' +
+        '<div class="md-team' + (t1Win ? ' winner' : '') + '">' +
+          '<img class="md-team-logo" src="' + esc(m.team1LogoUrl || '') + '" alt="" loading="lazy" onerror="this.style.display=\'none\'" />' +
+          '<a class="md-team-name" href="/hltv/team/' + m.tid1 + '">' + esc(m.team1Name) + '</a>' +
+          (t1Win ? '<span class="md-winner-tag">胜</span>' : '') +
+        '</div>' +
+        '<div class="md-score-center">' +
+          '<div class="md-series-score">' + esc(M.seriesScoreText(m)) + '</div>' +
+          '<div class="md-score-label">系列赛比分</div>' +
+        '</div>' +
+        '<div class="md-team' + (t2Win ? ' winner' : '') + '">' +
+          '<img class="md-team-logo" src="' + esc(m.team2LogoUrl || '') + '" alt="" loading="lazy" onerror="this.style.display=\'none\'" />' +
+          '<a class="md-team-name" href="/hltv/team/' + m.tid2 + '">' + esc(m.team2Name) + '</a>' +
+          (t2Win ? '<span class="md-winner-tag">胜</span>' : '') +
+        '</div>' +
+      '</div>';
+  }
+
+  function buildStatsTable(players) {
+    if (!players.length) {
+      return '<p class="md-no-player">暂无选手统计</p>';
+    }
+    var rows = '';
+    players.forEach(function (p) {
+      var ratingCls = p.rating >= 1.1 ? ' rating-high' : '';
+      rows +=
+        '<tr>' +
+          '<td><a class="md-player-link" href="/hltv/player/' + p.pid + '">' + esc(p.pname) + '</a></td>' +
+          '<td class="num">' + (p.kill != null ? p.kill : '-') + '</td>' +
+          '<td class="num">' + (p.death != null ? p.death : '-') + '</td>' +
+          '<td class="num">' + (p.kast != null ? p.kast : '-') + '</td>' +
+          '<td class="num">' + (p.adr != null ? p.adr.toFixed(1) : '-') + '</td>' +
+          '<td class="num">' + (p.swing != null ? p.swing.toFixed(1) : '-') + '</td>' +
+          '<td class="num' + ratingCls + '">' + (p.rating != null ? p.rating.toFixed(2) : '-') + '</td>' +
+        '</tr>';
+    });
+    return (
+      '<div class="md-table-wrap">' +
+        '<table class="md-stats-table">' +
+          '<thead><tr>' +
+            '<th>选手</th><th class="num">K</th><th class="num">D</th><th class="num">KAST</th>' +
+            '<th class="num">ADR</th><th class="num">Swing</th><th class="num">Rating</th>' +
+          '</tr></thead><tbody>' + rows + '</tbody></table>' +
+      '</div>'
+    );
+  }
+
+  function mapWinnerSide(map, m) {
+    if (!map.winningTid) return 0;
+    if (map.winningTid === m.tid1) return 1;
+    if (map.winningTid === m.tid2) return 2;
+    return 0;
+  }
+
+  function mapWinnerName(map, m) {
+    var side = mapWinnerSide(map, m);
+    if (side === 1) return m.team1Name;
+    if (side === 2) return m.team2Name;
+    return '';
+  }
+
+  function renderMaps(m) {
+    mapsEl.innerHTML = '';
+    if (!m.maps || !m.maps.length) {
+      mapsSectionEl.style.display = 'none';
+      noMapsEl.style.display = '';
+      return;
+    }
+    mapsSectionEl.style.display = '';
+    noMapsEl.style.display = 'none';
+    mapsCountEl.textContent = m.maps.length + ' 张地图';
+
+    m.maps.forEach(function (map, idx) {
+      var split = M.splitMapPlayers(map, m.tid1, m.tid2);
+      var winnerSide = mapWinnerSide(map, m);
+      var winnerName = mapWinnerName(map, m);
+      var section = document.createElement('div');
+      section.className = 'md-map-card frosted';
+
+      section.innerHTML =
+        '<div class="md-map-head">' +
+          '<div class="md-map-head-left">' +
+            '<span class="md-map-index">' + (idx + 1) + '</span>' +
+            '<span class="md-map-name">' + esc(map.mapName) + '</span>' +
+          '</div>' +
+          '<div class="md-map-head-right">' +
+            '<span class="md-map-score">' + map.team1Round + ' : ' + map.team2Round + '</span>' +
+            (winnerName ? '<span class="md-map-winner">' + esc(winnerName) + ' 胜</span>' : '') +
+          '</div>' +
+        '</div>' +
+        '<div class="md-map-body">' +
+          '<div class="md-map-stats">' +
+            '<div class="md-team-stats' + (winnerSide === 1 ? ' winner-side' : '') + '">' +
+              '<div class="md-team-stats-head">' +
+                '<img src="' + esc(m.team1LogoUrl || '') + '" alt="" onerror="this.style.display=\'none\'" />' +
+                esc(m.team1Name) +
+              '</div>' +
+              buildStatsTable(split.team1) +
+            '</div>' +
+            '<div class="md-team-stats' + (winnerSide === 2 ? ' winner-side' : '') + '">' +
+              '<div class="md-team-stats-head">' +
+                '<img src="' + esc(m.team2LogoUrl || '') + '" alt="" onerror="this.style.display=\'none\'" />' +
+                esc(m.team2Name) +
+              '</div>' +
+              buildStatsTable(split.team2) +
+            '</div>' +
+          '</div>' +
+        '</div>';
+
+      mapsEl.appendChild(section);
+    });
+  }
+
+  function render(m) {
+    loadingEl.style.display = 'none';
+    errorEl.style.display = 'none';
+    contentEl.style.display = '';
+    document.title = (m.team1Name || '') + ' vs ' + (m.team2Name || '') + ' - CS 赛事数据';
+    var backEl = document.getElementById('back-link');
+    if (m.tournamentId) {
+      backEl.href = '/hltv/tournament/' + m.tournamentId;
+      backEl.textContent = '← 返回赛事详情';
+    } else {
+      backEl.href = '/hltv/tournament';
+      backEl.textContent = '← 返回赛事列表';
+    }
+    renderHeader(m);
+    renderMaps(m);
+  }
+
+  function showError(msg) {
+    loadingEl.style.display = 'none';
+    contentEl.style.display = 'none';
+    HLTV.createError(errorEl, msg || '比赛详情加载失败');
+  }
+
+  if (!matchId) {
+    showError('无效的比赛 ID');
+    return;
+  }
+
+  fetch('/hltv/api/matches/' + matchId)
+    .then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    })
+    .then(function (body) {
+      if (!body.success || body.msg) {
+        showError(body.msg || '加载失败');
+        return;
+      }
+      if (!body.data) {
+        showError('比赛不存在');
+        return;
+      }
+      render(body.data);
+    })
+    .catch(function (err) {
+      console.error(err);
+      showError();
+    });
+})();
+</script>
+</body>
+</html>

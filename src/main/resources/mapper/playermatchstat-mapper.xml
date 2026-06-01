@@ -5,16 +5,23 @@
 <mapper namespace="me.zzyrdcwh.hltv.dao.PlayerMatchStatMapper">
 
     <sql id="selectFields">
-        match_id,stat_id,pid,kd,mks,kast,one_vs_x,kill,headshot,assist,death,adr,swing,rating
+        player_match_stat_id, match_id, stat_id, pid, [kill], death, kast, adr, swing, rating
     </sql>
 
-    <insert id="insertMatchStat" parameterType="PlayerMatchStat" useGeneratedKeys="true" keyProperty="playerMatchStatId" keyColumn="player_match_stat_id">
-        insert into player_match_stat(<include refid="selectFields"></include>)
-        values(#{matchId},#{statId},#{pid},#{kd},#{mks},#{kast},#{oneVsXx},#{kill},#{headshot},#{assist},#{death},#{adr},#{swing},#{rating})
+    <insert id="insertPlayerMatchStat" parameterType="PlayerMatchStat" useGeneratedKeys="true" keyProperty="playerMatchStatId" keyColumn="player_match_stat_id">
+        insert into player_match_stat (match_id, stat_id, pid, [kill], death, kast, adr, swing, rating)
+        values (#{matchId}, #{statId}, #{pid}, #{kill}, #{death}, #{kast}, #{adr}, #{swing}, #{rating})
     </insert>
 
-    <select id="selectMatchStatByStatId" resultType="PlayerMatchStat">
-        select <include refid="selectFields"></include>
+    <select id="selectPlayerMatchStatsByMatchId" resultType="PlayerMatchStat">
+        select <include refid="selectFields"/>
+        from player_match_stat
+        where match_id = #{matchId}
+        order by stat_id, rating desc
+    </select>
+
+    <select id="selsctPlayerMatchStatByPlayerMatchStatId" resultType="PlayerMatchStat">
+        select <include refid="selectFields"/>
         from player_match_stat
         where player_match_stat_id = #{playerMatchStatId}
     </select>
@@ -22,19 +29,13 @@
     <update id="updatePlayerMatchStatByPlayerMatchStatId">
         update player_match_stat
         set
-            kd = #{kd},
-            mks = #{mks},
-            kast = #{kast},
-            one_vs_x = #{oneVsXx},
             [kill] = #{kill},
-            headshot = #{headshot},
-            assist = #{assist},
             death = #{death},
+            kast = #{kast},
             adr = #{adr},
             swing = #{swing},
             rating = #{rating}
-        where player_match_stat_id = #{playerMatchStatId};
+        where player_match_stat_id = #{playerMatchStatId}
     </update>
-
 
 </mapper>

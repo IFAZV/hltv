@@ -10,10 +10,9 @@
    * 导航配置
    * ================================================================ */
   var NAV_ITEMS = [
-    { href: '/hltv/',         label: '首页', key: 'home' },
-    { href: '#',              label: '比赛', key: 'match' },
-    { href: '/hltv/team',     label: '战队', key: 'team' },
-    { href: '/hltv/player',   label: '选手', key: 'player' },
+    { href: '/hltv/',           label: '首页', key: 'home' },
+    { href: '/hltv/team',       label: '战队', key: 'team' },
+    { href: '/hltv/player',     label: '选手', key: 'player' },
     { href: '/hltv/tournament', label: '赛事', key: 'tournament' }
   ];
 

@@ -19,6 +19,7 @@ public class TournamentDetailVO {
     private String series;
     private String type;
     private int status;
+    private String photoUrl;
     private List<TournamentTeamEntryVO> teams;
 
     public TournamentDetailVO() {
@@ -34,6 +35,7 @@ public class TournamentDetailVO {
         this.series = tournament.getSeries();
         this.type = tournament.getType();
         this.status = tournament.getStatus();
+        this.photoUrl = tournament.getPhotoUrl();
         this.teams = teams;
     }
 
@@ -107,6 +109,14 @@ public class TournamentDetailVO {
 
     public void setStatus(int status) {
         this.status = status;
+    }
+
+    public String getPhotoUrl() {
+        return photoUrl;
+    }
+
+    public void setPhotoUrl(String photoUrl) {
+        this.photoUrl = photoUrl;
     }
 
     public List<TournamentTeamEntryVO> getTeams() {

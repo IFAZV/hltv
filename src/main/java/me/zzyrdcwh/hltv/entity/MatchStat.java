@@ -5,7 +5,7 @@ public class MatchStat  {
     private String mapName;
     private int team1Round;
     private int team2Round;
-    private String winningTid;
+    private Integer winningTid;
     private int matchId;
 
     public int getStatId() {
@@ -40,11 +40,11 @@ public class MatchStat  {
         this.team2Round = team2Round;
     }
 
-    public String getWinningTid() {
+    public Integer getWinningTid() {
         return winningTid;
     }
 
-    public void setWinningTid(String winningTid) {
+    public void setWinningTid(Integer winningTid) {
         this.winningTid = winningTid;
     }
 

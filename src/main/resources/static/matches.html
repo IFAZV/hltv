@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<base href="/hltv/" />
+<title>比赛 - CS 赛事数据</title>
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/matches.css" />
+<style>
+  .page-title { font-size: 1.6em; font-weight: 700; margin-bottom: 8px; }
+  .page-subtitle { color: #7f8c8d; font-size: 0.9em; margin-bottom: 24px; line-height: 1.5; }
+  .tournament-pick-list { display: flex; flex-direction: column; gap: 10px; }
+  .tournament-pick {
+    display: block; padding: 16px 20px; border-radius: 12px;
+    text-decoration: none; color: inherit; transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .tournament-pick:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+  .tournament-pick-name { font-weight: 700; font-size: 1.05em; color: #1a1a2e; }
+  .tournament-pick-meta { font-size: 0.85em; color: #7f8c8d; margin-top: 4px; }
+</style>
+</head>
+<body>
+
+<header id="site-header"></header>
+
+<main class="container fade">
+  <h2 class="page-title">比赛中心</h2>
+  <p class="page-subtitle">比赛已按赛事整合，请进入具体赛事查看各阶段对阵与比分。</p>
+
+  <div id="loading" class="status-message fade">
+    <div class="spinner"></div>
+    <div>正在加载赛事列表...</div>
+  </div>
+  <div id="error" class="status-message fade" style="display:none;"></div>
+  <div id="pick-list" class="tournament-pick-list" style="display:none;"></div>
+</main>
+
+<footer id="site-footer"></footer>
+
+<script src="js/components.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var esc = HLTV.escapeHtml;
+  HLTV.renderHeader('match');
+  HLTV.renderFooter();
+
+  var params = new URLSearchParams(window.location.search);
+  var tid = parseInt(params.get('tournamentId') || '', 10);
+  if (!isNaN(tid) && tid > 0) {
+    window.location.replace('/hltv/tournament/' + tid);
+    return;
+  }
+
+  var loadingEl = document.getElementById('loading');
+  var errorEl = document.getElementById('error');
+  var listEl = document.getElementById('pick-list');
+
+  fetch('/hltv/api/tournament/list')
+    .then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    })
+    .then(function (body) {
+      loadingEl.style.display = 'none';
+      if (!body.success || body.msg) {
+        HLTV.createError(errorEl, body.msg || '加载失败');
+        return;
+      }
+      var list = body.data || [];
+      if (!list.length) {
+        HLTV.createEmpty(listEl, '暂无赛事');
+        listEl.style.display = '';
+        return;
+      }
+      listEl.style.display = '';
+      list.forEach(function (t) {
+        var a = document.createElement('a');
+        a.className = 'tournament-pick frosted';
+        a.href = '/hltv/tournament/' + t.tournamentId;
+        a.innerHTML =
+          '<div class="tournament-pick-name">' + esc(t.tournamentName || '赛事') + '</div>' +
+          '<div class="tournament-pick-meta">' + esc(t.location || '') +
+            (t.startTime ? ' · ' + esc(t.startTime) : '') + '</div>';
+        listEl.appendChild(a);
+      });
+    })
+    .catch(function () {
+      loadingEl.style.display = 'none';
+      HLTV.createError(errorEl, '赛事列表加载失败');
+    });
+})();
+</script>
+</body>
+</html>

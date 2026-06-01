@@ -17,6 +17,19 @@
         values(#{tournamentId},#{tid1},#{tid2},#{team1Point},#{team2Point},#{winnerTid},#{matchTime},#{boN},#{matchStage},#{status})
     </insert>
 
+    <select id="selectAllMatches" resultType="Matches">
+        select <include refid="selectFields"></include>
+        from [matches]
+        order by match_time desc
+    </select>
+
+    <select id="selectMatchesByTournamentId" resultType="Matches">
+        select <include refid="selectFields"></include>
+        from [matches]
+        where tournament_id = #{tournamentId}
+        order by match_time desc
+    </select>
+
     <select id="selectMatchByMatchId" resultType="Matches">
         select <include refid="selectFields"></include>
         from [matches]

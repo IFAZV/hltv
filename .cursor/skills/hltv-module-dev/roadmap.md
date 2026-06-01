@@ -15,9 +15,9 @@ team → player / tournament → tournament_team → matches → match_stat → 
 | 0 | 基础设施 | — | 已就绪 |
 | 1 | 战队 | — | **已基本完成**（在 master） |
 | 2 | 选手 | — | **已合入 master**（tag `v0.2-player`）；勿再 checkout 旧 `player` 分支 |
-| 3 | 赛事 | `feature/tournament` | |
-| 4 | 比赛 | `feature/matches` | 依赖 `team` + `tournament` |
-| 5 | 比赛详情 | `feature/matches` | 从表在同分支收尾 |
+| 3 | 赛事 | — | **已合入 master**（tag `v0.3-tournament`） |
+| 4 | 比赛 | `feature/matches` | 依赖 `team` + `tournament`；进行中 |
+| 5 | 比赛详情 | `feature/matches` | 从表在同分支收尾（与阶段 4 同分支） |
 | 6 | 增强 | `fix/*` / `chore/*` | 统计、Header 统一、生产 nginx（可选） |
 
 阶段 1 参考：`TeamController`（`/team/list`、`/team/{tid}`）。
