@@ -131,6 +131,66 @@
     });
   }
 
+  function buildTeamLogoHtml(logoUrl, teamName, esc) {
+    if (logoUrl) {
+      return '<img src="' + esc(logoUrl) + '" alt="' + esc(teamName) + '" class="team-logo" loading="lazy" onerror="this.style.display=\'none\'" />';
+    }
+    var initial = (teamName || '?').charAt(0).toUpperCase();
+    return '<div class="team-logo" style="display:flex;align-items:center;justify-content:center;' +
+      'background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;font-weight:700;font-size:1.4rem;">' +
+      esc(initial) + '</div>';
+  }
+
+  /**
+   * 首页「近期比赛」卡片（沿用 index.html / style.css 布局）
+   */
+  function buildIndexMatchCard(m, esc) {
+    esc = esc || function (s) { return String(s); };
+    var card = document.createElement('div');
+    card.className = 'match-card frosted';
+    card.dataset.matchId = m.matchId;
+
+    var stageCls = isPlayoffStage(m.matchStage) ? 'stage-tag playoff' : 'stage-tag';
+    var scoreCenter = m.status === 0 ? 'VS' : (m.team1Point + ' : ' + m.team2Point);
+
+    card.innerHTML =
+      '<div class="match-header">' +
+        '<span>' + esc(m.tournamentName || '未知赛事') + '</span>' +
+        '<span>BO' + (m.boN || '?') + '</span>' +
+      '</div>' +
+      '<div class="teams">' +
+        '<div class="team">' +
+          buildTeamLogoHtml(m.team1LogoUrl, m.team1Name, esc) +
+          '<div class="team-name">' + esc(m.team1Name || 'TBD') + '</div>' +
+        '</div>' +
+        '<div class="match-score-center">' + esc(scoreCenter) + '</div>' +
+        '<div class="team">' +
+          buildTeamLogoHtml(m.team2LogoUrl, m.team2Name, esc) +
+          '<div class="team-name">' + esc(m.team2Name || 'TBD') + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="match-stage-row">' +
+        '<span class="' + stageCls + '">' + esc(stageLabel(m.matchStage)) + '</span>' +
+      '</div>' +
+      '<div class="match-footer">' +
+        '<span>' + esc(formatDateOnly(m.matchTime)) + '</span>' +
+      '</div>';
+
+    card.addEventListener('click', function () {
+      window.location.href = '/hltv/matches/' + m.matchId;
+    });
+    return card;
+  }
+
+  function renderIndexMatchGrid(container, matches, limit, esc) {
+    if (!container) return;
+    container.innerHTML = '';
+    var list = sortMatchesDesc(matches).slice(0, limit || 3);
+    list.forEach(function (m) {
+      container.appendChild(buildIndexMatchCard(m, esc));
+    });
+  }
+
   /**
    * 将比赛列表渲染到容器（需页面已引入 matches.css 或内联样式类名）
    */
@@ -214,6 +274,8 @@
     filterByStageCodes: filterByStageCodes,
     sortMatchesDesc: sortMatchesDesc,
     renderMatchList: renderMatchList,
-    buildMatchCard: buildMatchCard
+    buildMatchCard: buildMatchCard,
+    buildIndexMatchCard: buildIndexMatchCard,
+    renderIndexMatchGrid: renderIndexMatchGrid
   };
 })(window);

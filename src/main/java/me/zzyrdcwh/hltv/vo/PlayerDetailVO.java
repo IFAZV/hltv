@@ -4,7 +4,7 @@ import me.zzyrdcwh.hltv.entity.Player;
 import me.zzyrdcwh.hltv.entity.Team;
 
 /**
- * 选手详情展示 VO
+ * 选手详情展示 VO（基础信息；Rating 对比与近期小局见独立接口）
  */
 public class PlayerDetailVO {
 

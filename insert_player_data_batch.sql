@@ -50,6 +50,8 @@ IF NOT EXISTS (SELECT 1 FROM player WHERE pname = 'apEX')
     INSERT INTO player (pname, country, photo_url, player_rating, tid)
     SELECT 'apEX', 'France', NULL, 0.98, tid FROM team WHERE tname = 'Vitality';
 
+UPDATE player SET country = N'United Kingdom' WHERE pname = N'mezii';
+
 -- =====================
 -- Falcons (5 players) ✓
 -- =====================

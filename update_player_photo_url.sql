@@ -28,6 +28,7 @@ UPDATE player SET photo_url = N'images/player/ZywOo.webp'   WHERE pname = N'ZywO
 UPDATE player SET photo_url = N'images/player/ropz.webp'    WHERE pname = N'ropz';
 UPDATE player SET photo_url = N'images/player/flameZ.webp'  WHERE pname = N'flameZ';
 UPDATE player SET photo_url = N'images/player/mezii.webp'   WHERE pname = N'mezii';
+UPDATE player SET country = N'United Kingdom'               WHERE pname = N'mezii';
 UPDATE player SET photo_url = N'images/player/apEX.webp'    WHERE pname = N'apEX';
 
 -- ── Falcons（5/5；NiKo → Niko.webp）──

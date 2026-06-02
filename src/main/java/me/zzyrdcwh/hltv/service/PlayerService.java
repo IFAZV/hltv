@@ -1,10 +1,14 @@
 package me.zzyrdcwh.hltv.service;
 
 import me.zzyrdcwh.hltv.dao.PlayerMapper;
+import me.zzyrdcwh.hltv.dao.PlayerMatchStatMapper;
 import me.zzyrdcwh.hltv.dao.TeamMapper;
 import me.zzyrdcwh.hltv.entity.Player;
+import me.zzyrdcwh.hltv.entity.PlayerRecentMapRow;
 import me.zzyrdcwh.hltv.entity.Team;
 import me.zzyrdcwh.hltv.vo.PlayerDetailVO;
+import me.zzyrdcwh.hltv.vo.PlayerMapStatVO;
+import me.zzyrdcwh.hltv.vo.PlayerRatingCompareVO;
 import me.zzyrdcwh.hltv.vo.PlayerVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -17,11 +21,16 @@ import java.util.Map;
 @Service
 public class PlayerService {
 
+    private static final int RECENT_MAP_LIMIT = 8;
+
     @Autowired
     private PlayerMapper playerMapper;
 
     @Autowired
     private TeamMapper teamMapper;
+
+    @Autowired
+    private PlayerMatchStatMapper playerMatchStatMapper;
 
     /**
      * 获取全部选手列表（按 Rating 降序，附带排名与战队信息）
@@ -56,7 +65,7 @@ public class PlayerService {
     }
 
     /**
-     * 根据选手 ID 获取详情
+     * 根据选手 ID 获取详情（基础信息）
      */
     public PlayerDetailVO getPlayerById(int pid) {
         Player player = playerMapper.selectPlayerByPid(pid);
@@ -66,6 +75,76 @@ public class PlayerService {
         Team team = player.getTid() > 0 ? teamMapper.selectTeamByTid(player.getTid()) : null;
         int rank = findRankByPid(pid);
         return new PlayerDetailVO(player, team, rank);
+    }
+
+    public boolean exists(int pid) {
+        return playerMapper.selectPlayerByPid(pid) != null;
+    }
+
+    /**
+     * 选手 Rating 与所属战队均值对比
+     */
+    public PlayerRatingCompareVO getRatingCompare(int pid) {
+        Player player = playerMapper.selectPlayerByPid(pid);
+        if (player == null) {
+            return null;
+        }
+        Team team = player.getTid() > 0 ? teamMapper.selectTeamByTid(player.getTid()) : null;
+        PlayerRatingCompareVO vo = new PlayerRatingCompareVO();
+        vo.setPlayerRating(player.getPlayerRating());
+        vo.setTeamAvgRating(computeTeamAvgRating(player.getTid()));
+        vo.setTid(player.getTid());
+        if (team != null) {
+            vo.setTname(team.getTname());
+        }
+        return vo;
+    }
+
+    /**
+     * 选手近期小局表现（最多 8 条）
+     */
+    public List<PlayerMapStatVO> getRecentMaps(int pid) {
+        return loadRecentMaps(pid);
+    }
+
+    private double computeTeamAvgRating(int tid) {
+        if (tid <= 0) {
+            return 0;
+        }
+        List<Player> teammates = playerMapper.selectPlayersByTid(tid);
+        if (teammates.isEmpty()) {
+            return 0;
+        }
+        double sum = 0;
+        for (Player teammate : teammates) {
+            sum += teammate.getPlayerRating();
+        }
+        return sum / teammates.size();
+    }
+
+    private List<PlayerMapStatVO> loadRecentMaps(int pid) {
+        List<PlayerRecentMapRow> rows = playerMatchStatMapper.selectRecentMapStatsByPid(pid);
+        List<PlayerMapStatVO> result = new ArrayList<>();
+        int limit = Math.min(rows.size(), RECENT_MAP_LIMIT);
+        for (int i = 0; i < limit; i++) {
+            result.add(toMapStatVo(rows.get(i)));
+        }
+        return result;
+    }
+
+    private PlayerMapStatVO toMapStatVo(PlayerRecentMapRow row) {
+        PlayerMapStatVO vo = new PlayerMapStatVO();
+        vo.setMatchId(row.getMatchId());
+        vo.setMapName(row.getMapName());
+        vo.setTournamentName(row.getTournamentName());
+        vo.setMatchTime(row.getMatchTime());
+        vo.setRating(row.getRating());
+        vo.setKill(row.getKill());
+        vo.setDeath(row.getDeath());
+        vo.setKast(row.getKast());
+        vo.setAdr(row.getAdr());
+        vo.setWon(row.isWon());
+        return vo;
     }
 
     private int findRankByPid(int pid) {
