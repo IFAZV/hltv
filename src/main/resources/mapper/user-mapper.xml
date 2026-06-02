@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="me.zzyrdcwh.hltv.dao.UserMapper">
+
+    <sql id="insertFields">
+        username, password_hash, salt, contact,
+        application_text, audit_status, role
+    </sql>
+
+    <sql id="selectFields">
+        uid, username, password_hash, salt, contact,
+        application_text, audit_status, role, created_at, updated_at
+    </sql>
+
+    <insert id="insertUser" parameterType="User" useGeneratedKeys="true" keyProperty="uid" keyColumn="uid">
+        INSERT INTO [user] (<include refid="insertFields"/>)
+        VALUES (
+            #{username}, #{passwordHash}, #{salt}, #{contact},
+            #{applicationText}, #{auditStatus}, #{role}
+        )
+    </insert>
+
+    <select id="selectByUid" resultType="User">
+        SELECT <include refid="selectFields"/>
+        FROM [user]
+        WHERE uid = #{uid}
+    </select>
+
+    <select id="selectByUsername" resultType="User">
+        SELECT <include refid="selectFields"/>
+        FROM [user]
+        WHERE username = #{username}
+    </select>
+
+    <select id="selectByAuditStatus" resultType="User">
+        SELECT <include refid="selectFields"/>
+        FROM [user]
+        WHERE audit_status = #{auditStatus}
+        ORDER BY created_at ASC
+    </select>
+
+    <select id="selectAllUsers" resultType="User">
+        SELECT <include refid="selectFields"/>
+        FROM [user]
+        ORDER BY created_at DESC
+    </select>
+
+    <update id="updateAuditStatus">
+        UPDATE [user]
+        SET audit_status = #{auditStatus},
+            role = #{role},
+            updated_at = SYSDATETIME()
+        WHERE uid = #{uid}
+    </update>
+
+    <delete id="deleteByUid">
+        DELETE FROM [user] WHERE uid = #{uid}
+    </delete>
+
+</mapper>

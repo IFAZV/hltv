@@ -87,6 +87,20 @@ public class NginxSimulationFilter extends OncePerRequestFilter {
             return;
         }
 
+        // ── 10. 登录 / 注册 / 用户审核 ──
+        if ("/login".equals(path)) {
+            request.getRequestDispatcher("/login.html").forward(request, response);
+            return;
+        }
+        if ("/register".equals(path)) {
+            request.getRequestDispatcher("/register.html").forward(request, response);
+            return;
+        }
+        if ("/admin/users".equals(path)) {
+            request.getRequestDispatcher("/user-admin.html").forward(request, response);
+            return;
+        }
+
         // 不匹配以上规则的请求（静态资源、首页等）直接放行
         chain.doFilter(request, response);
     }

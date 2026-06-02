@@ -1,0 +1,214 @@
+/* === 登录 / 注册页（仅 auth 页面引用 auth.css） === */
+.auth-page main {
+  max-width: 440px;
+  margin: 48px auto 64px;
+  padding: 0 20px;
+}
+
+.auth-card {
+  padding: 36px 32px 32px;
+  position: relative;
+  overflow: hidden;
+}
+
+.auth-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--gradient-accent);
+}
+
+.auth-card h2 {
+  font-size: 1.5em;
+  margin-bottom: 6px;
+  color: #1a1a2e;
+  font-weight: 700;
+}
+
+.auth-card .auth-hint {
+  font-size: 0.88em;
+  color: #8e99a4;
+  margin-bottom: 28px;
+  line-height: 1.55;
+}
+
+.auth-form label {
+  display: block;
+  font-size: 0.82em;
+  font-weight: 600;
+  color: #5a6570;
+  margin-bottom: 6px;
+  letter-spacing: 0.02em;
+}
+
+.auth-form input,
+.auth-form textarea {
+  width: 100%;
+  padding: 11px 14px;
+  margin-bottom: 18px;
+  border: 1px solid #e2e6ea;
+  border-radius: 10px;
+  font-size: 0.95em;
+  font-family: inherit;
+  background: rgba(255, 255, 255, 0.85);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.auth-form input:focus,
+.auth-form textarea:focus {
+  outline: none;
+  border-color: rgba(255, 107, 107, 0.45);
+  box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.1);
+}
+
+.auth-form textarea {
+  min-height: 110px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.auth-form .btn-primary {
+  width: 100%;
+  padding: 13px;
+  margin-top: 4px;
+  border: none;
+  border-radius: 10px;
+  font-size: 1em;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+  background: var(--gradient-accent);
+  box-shadow: 0 4px 16px rgba(255, 107, 107, 0.28);
+  transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+}
+
+.auth-form .btn-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(78, 205, 196, 0.35);
+}
+
+.auth-form .btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.auth-footer-link {
+  text-align: center;
+  margin-top: 22px;
+  font-size: 0.88em;
+  color: #8e99a4;
+}
+
+.auth-footer-link a {
+  color: var(--color-accent-primary);
+  text-decoration: none;
+  font-weight: 600;
+  margin-left: 4px;
+}
+
+.auth-footer-link a:hover {
+  text-decoration: underline;
+}
+
+.auth-msg {
+  padding: 11px 14px;
+  border-radius: 10px;
+  margin-bottom: 18px;
+  font-size: 0.88em;
+  line-height: 1.45;
+}
+
+.auth-msg.error {
+  background: #fef2f2;
+  color: #c0392b;
+  border: 1px solid rgba(231, 76, 60, 0.15);
+}
+
+.auth-msg.success {
+  background: #f0fdf6;
+  color: #1e8449;
+  border: 1px solid rgba(39, 174, 96, 0.15);
+}
+
+/* === 审核管理 === */
+.admin-page main {
+  max-width: 960px;
+  margin: 30px auto 60px;
+  padding: 0 20px;
+}
+
+.admin-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.admin-tabs button {
+  padding: 8px 16px;
+  border: 1px solid #ddd;
+  background: #fff;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-right: 8px;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.admin-tabs button.active {
+  background: var(--gradient-accent);
+  color: #fff;
+  border-color: transparent;
+}
+
+.user-audit-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9em;
+}
+
+.user-audit-table th,
+.user-audit-table td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+  vertical-align: top;
+}
+
+.user-audit-table .app-text {
+  max-width: 280px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: #555;
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.8em;
+  font-weight: 600;
+}
+
+.badge-pending { background: #fff3cd; color: #856404; }
+.badge-approved { background: #d4edda; color: #155724; }
+.badge-rejected { background: #f8d7da; color: #721c24; }
+
+.btn-sm {
+  padding: 4px 10px;
+  font-size: 0.8em;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-right: 6px;
+  margin-top: 4px;
+}
+
+.btn-approve { background: #27ae60; color: #fff; }
+.btn-reject { background: #e74c3c; color: #fff; }
+.btn-delete { background: #95a5a6; color: #fff; }

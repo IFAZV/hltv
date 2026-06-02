@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<base href="/hltv/" />
+<title>登录 - CS 赛事数据</title>
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/auth.css" />
+</head>
+<body class="auth-page">
+<header id="site-header"></header>
+<main>
+  <div class="auth-card frosted">
+    <h2>管理员登录</h2>
+    <p class="auth-hint">使用已审核通过的账号登录。如需访问后台，请先注册并等待审核。</p>
+    <div id="msg" class="auth-msg" style="display:none;"></div>
+    <form id="login-form" class="auth-form">
+      <label for="username">用户名</label>
+      <input id="username" name="username" type="text" required autocomplete="username" />
+      <label for="password">密码</label>
+      <input id="password" name="password" type="password" required autocomplete="current-password" />
+      <button type="submit" class="btn-primary" id="submit-btn">登录</button>
+    </form>
+    <p class="auth-footer-link">还没有账号？<a href="/hltv/register">注册申请</a></p>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+<script src="js/components.js"></script>
+<script>
+(function () {
+  HLTV.initPage('auth');
+  var API = '/hltv/api/user/login';
+  var form = document.getElementById('login-form');
+  var msgEl = document.getElementById('msg');
+  var submitBtn = document.getElementById('submit-btn');
+
+  function showMsg(text, isError) {
+    msgEl.textContent = text;
+    msgEl.className = 'auth-msg ' + (isError ? 'error' : 'success');
+    msgEl.style.display = '';
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    submitBtn.disabled = true;
+    msgEl.style.display = 'none';
+    HLTV.api('/hltv/api/user/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        username: document.getElementById('username').value.trim(),
+        password: document.getElementById('password').value
+      })
+    }).then(function (body) {
+      if (!body.success || body.msg) {
+        showMsg(body.msg || '登录失败', true);
+        return;
+      }
+      showMsg('登录成功，正在跳转…', false);
+      if (body.data && body.data.role === 'SUPER_ADMIN') {
+        window.location.href = '/hltv/admin/users';
+      } else {
+        window.location.href = '/hltv/';
+      }
+    }).catch(function () {
+      showMsg('网络错误，请稍后重试', true);
+    }).finally(function () {
+      submitBtn.disabled = false;
+    });
+  });
+})();
+</script>
+</body>
+</html>

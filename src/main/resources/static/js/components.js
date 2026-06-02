@@ -34,7 +34,10 @@
 
     header.innerHTML =
       '<h1><a href="/hltv/" class="site-brand gradient-text">CS 赛事数据</a></h1>' +
-      '<nav><ul>' + navHtml + '</ul></nav>';
+      '<div class="header-right">' +
+        '<div id="auth-nav" class="auth-nav auth-nav-loading"><span class="auth-nav-placeholder">…</span></div>' +
+        '<nav><ul>' + navHtml + '</ul></nav>' +
+      '</div>';
     header.className = 'fade';
   }
 
@@ -49,9 +52,53 @@
       '<p class="footer-dev">lmx开发</p>';
   }
 
+  function api(url, options) {
+    options = options || {};
+    options.credentials = 'same-origin';
+    return fetch(url, options).then(function (res) {
+      return res.json();
+    });
+  }
+
+  function renderAuthNav() {
+    var authDiv = document.getElementById('auth-nav');
+    if (!authDiv) return;
+
+    api('/hltv/api/user/me').then(function (body) {
+      authDiv.classList.remove('auth-nav-loading');
+      if (body.success && body.data) {
+        var html = '<span class="user-pill">' + escapeHtml(body.data.username) + '</span>';
+        if (body.data.role === 'SUPER_ADMIN') {
+          html += '<a href="/hltv/admin/users" class="auth-link auth-link-muted">审核</a>';
+        }
+        html += '<a href="#" id="logout-link" class="auth-link auth-link-muted">退出</a>';
+        authDiv.innerHTML = html;
+        var logout = document.getElementById('logout-link');
+        if (logout) {
+          logout.addEventListener('click', function (e) {
+            e.preventDefault();
+            api('/hltv/api/user/logout', { method: 'POST' }).then(function () {
+              window.location.href = '/hltv/login';
+            });
+          });
+        }
+      } else {
+        authDiv.innerHTML =
+          '<a href="/hltv/login" class="auth-btn auth-btn-ghost">登录</a>' +
+          '<a href="/hltv/register" class="auth-btn auth-btn-primary">注册</a>';
+      }
+    }).catch(function () {
+      authDiv.classList.remove('auth-nav-loading');
+      authDiv.innerHTML =
+        '<a href="/hltv/login" class="auth-btn auth-btn-ghost">登录</a>' +
+        '<a href="/hltv/register" class="auth-btn auth-btn-primary">注册</a>';
+    });
+  }
+
   function initPage(activeKey) {
     renderHeader(activeKey);
     renderFooter();
+    renderAuthNav();
   }
 
   /* ================================================================
@@ -154,6 +201,7 @@
    * ================================================================ */
   global.HLTV = {
     initPage: initPage,
+    api: api,
     renderHeader: renderHeader,
     renderFooter: renderFooter,
     escapeHtml: escapeHtml,

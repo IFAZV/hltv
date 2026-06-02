@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<base href="/hltv/" />
+<title>用户审核 - CS 赛事数据</title>
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/auth.css" />
+</head>
+<body class="admin-page">
+<header id="site-header"></header>
+<main>
+  <div class="frosted" style="padding:24px;">
+    <div class="admin-toolbar">
+      <div>
+        <h2 style="margin:0;">管理员审核</h2>
+        <p style="color:#7f8c8d;font-size:0.9em;margin-top:6px;">超级管理员可审核注册申请、管理普通管理员账号</p>
+      </div>
+      <div class="admin-tabs">
+        <button type="button" id="tab-pending" class="active">待审核</button>
+        <button type="button" id="tab-all">全部用户</button>
+      </div>
+    </div>
+    <div id="status" class="status-message" style="display:none;"></div>
+    <div id="table-wrap"></div>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+<script src="js/components.js"></script>
+<script>
+(function () {
+  HLTV.initPage('auth');
+  var statusEl = document.getElementById('status');
+  var tableWrap = document.getElementById('table-wrap');
+  var tabPending = document.getElementById('tab-pending');
+  var tabAll = document.getElementById('tab-all');
+  var currentTab = 'pending';
+
+  function badgeClass(status) {
+    if (status === 'PENDING') return 'badge-pending';
+    if (status === 'APPROVED') return 'badge-approved';
+    return 'badge-rejected';
+  }
+
+  function renderTable(users, showActions) {
+    if (!users || users.length === 0) {
+      HLTV.createEmpty(statusEl, '暂无数据');
+      statusEl.style.display = '';
+      tableWrap.innerHTML = '';
+      return;
+    }
+    statusEl.style.display = 'none';
+    var html = '<table class="user-audit-table"><thead><tr>' +
+      '<th>用户名</th><th>联系方式</th><th>申请说明</th>' +
+      '<th>状态</th><th>权限</th><th>注册时间</th>';
+    if (showActions) html += '<th>操作</th>';
+    html += '</tr></thead><tbody>';
+    users.forEach(function (u) {
+      html += '<tr data-uid="' + u.uid + '">' +
+        '<td>' + HLTV.escapeHtml(u.username) + '</td>' +
+        '<td>' + HLTV.escapeHtml(u.contact || '—') + '</td>' +
+        '<td class="app-text">' + HLTV.escapeHtml(u.applicationText || '—') + '</td>' +
+        '<td><span class="badge ' + badgeClass(u.auditStatus) + '">' +
+          HLTV.escapeHtml(u.auditStatusLabel || u.auditStatus) + '</span></td>' +
+        '<td>' + HLTV.escapeHtml(u.roleLabel || u.role) + '</td>' +
+        '<td>' + HLTV.escapeHtml(u.createdAt || '') + '</td>';
+      if (showActions) {
+        html += '<td>';
+        if (u.auditStatus === 'PENDING' && u.role !== 'SUPER_ADMIN') {
+          html += '<button type="button" class="btn-sm btn-approve" data-action="approve">通过</button>' +
+                  '<button type="button" class="btn-sm btn-reject" data-action="reject">拒绝</button>';
+        }
+        if (u.role !== 'SUPER_ADMIN') {
+          html += '<button type="button" class="btn-sm btn-delete" data-action="delete">删除</button>';
+        }
+        html += '</td>';
+      }
+      html += '</tr>';
+    });
+    html += '</tbody></table>';
+    tableWrap.innerHTML = html;
+  }
+
+  function load() {
+    HLTV.createLoading(statusEl, '加载中...');
+    statusEl.style.display = '';
+    tableWrap.innerHTML = '';
+    var url = currentTab === 'pending' ? '/hltv/api/user/pending' : '/hltv/api/user/list';
+    HLTV.api(url).then(function (body) {
+      if (!body.success || body.msg) {
+        if (body.msg === '未登录' || body.msg === '需要超级管理员权限') {
+          window.location.href = '/hltv/login';
+          return;
+        }
+        HLTV.createError(statusEl, body.msg || '加载失败');
+        return;
+      }
+      renderTable(body.data, true);
+    }).catch(function () {
+      HLTV.createError(statusEl, '网络错误');
+    });
+  }
+
+  function postAction(uid, action) {
+    var method = action === 'delete' ? 'DELETE' : 'POST';
+    var path = action === 'delete'
+      ? '/hltv/api/user/' + uid
+      : '/hltv/api/user/' + uid + '/' + action;
+    HLTV.api(path, { method: method }).then(function (body) {
+      if (!body.success || body.msg) {
+        alert(body.msg || '操作失败');
+        return;
+      }
+      load();
+    });
+  }
+
+  tableWrap.addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-action]');
+    if (!btn) return;
+    var row = btn.closest('tr');
+    if (!row) return;
+    var uid = parseInt(row.getAttribute('data-uid'), 10);
+    var action = btn.getAttribute('data-action');
+    var label = action === 'approve' ? '通过' : (action === 'reject' ? '拒绝' : '删除');
+    if (!confirm('确认' + label + '该用户？')) return;
+    postAction(uid, action);
+  });
+
+  tabPending.addEventListener('click', function () {
+    currentTab = 'pending';
+    tabPending.classList.add('active');
+    tabAll.classList.remove('active');
+    load();
+  });
+  tabAll.addEventListener('click', function () {
+    currentTab = 'all';
+    tabAll.classList.add('active');
+    tabPending.classList.remove('active');
+    load();
+  });
+
+  HLTV.api('/hltv/api/user/me').then(function (body) {
+    if (!body.success || !body.data || body.data.role !== 'SUPER_ADMIN') {
+      window.location.href = '/hltv/login';
+      return;
+    }
+    load();
+  });
+})();
+</script>
+</body>
+</html>

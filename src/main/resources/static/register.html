@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<base href="/hltv/" />
+<title>注册申请 - CS 赛事数据</title>
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/auth.css" />
+</head>
+<body class="auth-page">
+<header id="site-header"></header>
+<main>
+  <div class="auth-card frosted">
+    <h2>管理员注册申请</h2>
+    <p class="auth-hint">填写账号信息并提交申请，审核通过后即可登录。</p>
+    <div id="msg" class="auth-msg" style="display:none;"></div>
+    <form id="register-form" class="auth-form">
+      <label for="username">用户名</label>
+      <input id="username" name="username" type="text" required pattern="[a-zA-Z0-9_]{3,50}" title="3-50 位字母、数字或下划线" />
+      <label for="password">密码</label>
+      <input id="password" name="password" type="password" required minlength="6" />
+      <label for="contact">联系方式（选填）</label>
+      <input id="contact" name="contact" type="text" maxlength="100" placeholder="手机或邮箱" />
+      <label for="applicationText">申请说明</label>
+      <textarea id="applicationText" name="applicationText" required minlength="10" maxlength="1000"
+        placeholder="请说明您的身份"></textarea>
+      <button type="submit" class="btn-primary" id="submit-btn">提交申请</button>
+    </form>
+    <p class="auth-footer-link">已有账号？<a href="/hltv/login">去登录</a></p>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+<script src="js/components.js"></script>
+<script>
+(function () {
+  HLTV.initPage('auth');
+  var form = document.getElementById('register-form');
+  var msgEl = document.getElementById('msg');
+  var submitBtn = document.getElementById('submit-btn');
+
+  function showMsg(text, isError) {
+    msgEl.textContent = text;
+    msgEl.className = 'auth-msg ' + (isError ? 'error' : 'success');
+    msgEl.style.display = '';
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    submitBtn.disabled = true;
+    msgEl.style.display = 'none';
+    HLTV.api('/hltv/api/user/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        username: document.getElementById('username').value.trim(),
+        password: document.getElementById('password').value,
+        contact: document.getElementById('contact').value.trim(),
+        applicationText: document.getElementById('applicationText').value.trim()
+      })
+    }).then(function (body) {
+      if (!body.success || body.msg) {
+        showMsg(body.msg || '注册失败', true);
+        return;
+      }
+      showMsg('申请已提交，请等待超级管理员审核。', false);
+      form.reset();
+    }).catch(function () {
+      showMsg('网络错误，请稍后重试', true);
+    }).finally(function () {
+      submitBtn.disabled = false;
+    });
+  });
+})();
+</script>
+</body>
+</html>
