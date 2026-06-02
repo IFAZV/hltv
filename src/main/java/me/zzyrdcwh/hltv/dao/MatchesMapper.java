@@ -16,6 +16,8 @@ public interface MatchesMapper {
 
     List<Matches> selectMatchesByTournamentId(@Param("tournamentId") int tournamentId);
 
+    List<Matches> selectMatchesByTid(@Param("tid") int tid);
+
     Matches selectMatchByMatchId(int matchId);
 
     int updateTeam1PointByMatchId(@Param("matchId") int matchId, @Param("team1Point")int team1Point);

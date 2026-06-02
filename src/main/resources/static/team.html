@@ -86,6 +86,55 @@
     margin-bottom: 6px;
   }
 
+  /* 排序切换（与选手列表一致） */
+  .sort-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .sort-label {
+    font-size: 0.9em;
+    color: #7f8c8d;
+    font-weight: 500;
+  }
+  .sort-toggle {
+    display: inline-flex;
+    background: rgba(255,255,255,0.5);
+    border-radius: 24px;
+    padding: 4px;
+    border: 1px solid rgba(0,0,0,0.08);
+  }
+  .sort-btn {
+    padding: 8px 22px;
+    border-radius: 20px;
+    border: none;
+    background: transparent;
+    color: #7f8c8d;
+    font-size: 0.9em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    white-space: nowrap;
+  }
+  .sort-btn:hover {
+    color: #555;
+  }
+  .sort-btn.active {
+    background: var(--color-accent-primary, #ff6b6b);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(255,107,107,0.35);
+  }
+  .sort-icon {
+    display: inline-block;
+    margin-left: 4px;
+    font-size: 0.8em;
+    transition: transform 0.3s;
+  }
+  .sort-btn.active .sort-icon {
+    transform: rotate(180deg);
+  }
+
   /* 加载 / 错误 / 空状态 */
   .status-message {
     text-align: center;
@@ -115,23 +164,19 @@
     .team-grid {
       grid-template-columns: 1fr;
     }
+    .sort-toggle {
+      flex-wrap: wrap;
+    }
+    .sort-btn {
+      padding: 6px 14px;
+      font-size: 0.8em;
+    }
   }
 </style>
 </head>
 <body>
 
-<header class="fade">
-  <h1 class="gradient-text">CS 赛事数据</h1>
-  <nav>
-    <ul>
-      <li><a href="/hltv/">首页</a></li>
-      <li><a href="#">比赛</a></li>
-      <li><a href="/hltv/team" class="active">战队</a></li>
-      <li><a href="/hltv/player">选手</a></li>
-      <li><a href="#">赛事</a></li>
-    </ul>
-  </nav>
-</header>
+<header id="site-header"></header>
 
 <div class="container">
 
@@ -139,6 +184,18 @@
     <div class="page-title">全部战队</div>
     <div class="page-subtitle" id="team-count">加载中...</div>
   </section>
+
+  <div class="sort-bar fade" id="sort-bar" style="display:none;">
+    <span class="sort-label">排序方式：</span>
+    <div class="sort-toggle">
+      <button type="button" class="sort-btn active" id="sort-point">
+        积分 <span class="sort-icon">&#x25BC;</span>
+      </button>
+      <button type="button" class="sort-btn" id="sort-alpha">
+        字母 A-Z <span class="sort-icon">&#x25BC;</span>
+      </button>
+    </div>
+  </div>
 
   <!-- 加载状态 -->
   <div id="loading" class="status-message fade">
@@ -162,13 +219,14 @@
 
 </div>
 
-<footer>
-  <p>CS 赛事数据展示 &copy; 2023 - 数据仅供参考</p>
-</footer>
+<footer id="site-footer"></footer>
 
+<script src="js/components.js"></script>
 <script>
 (function () {
   'use strict';
+
+  HLTV.initPage('team');
 
   var API_URL = '/hltv/api/team/list';
 
@@ -177,6 +235,12 @@
   var emptyEl   = document.getElementById('empty');
   var gridEl    = document.getElementById('team-grid');
   var countEl   = document.getElementById('team-count');
+  var sortBarEl = document.getElementById('sort-bar');
+  var sortPoint = document.getElementById('sort-point');
+  var sortAlpha = document.getElementById('sort-alpha');
+
+  var teamList = [];
+  var currentSort = 'point';
 
   /**
    * HTML 转义，防止 XSS
@@ -221,26 +285,71 @@
     return a;
   }
 
+  function sortTeams(teams, mode) {
+    var arr = (teams || []).slice();
+    if (mode === 'alpha') {
+      arr.sort(function (a, b) {
+        var na = (a.tname || '').toLowerCase();
+        var nb = (b.tname || '').toLowerCase();
+        if (na < nb) return -1;
+        if (na > nb) return 1;
+        return 0;
+      });
+    } else {
+      arr.sort(function (a, b) {
+        if (b.point !== a.point) return b.point - a.point;
+        return (a.rank || 0) - (b.rank || 0);
+      });
+    }
+    return arr;
+  }
+
   /**
    * 渲染战队列表
    */
-  function render(teams) {
+  function render(teams, mode) {
     loadingEl.style.display = 'none';
+    errorEl.style.display = 'none';
+    emptyEl.style.display = 'none';
+    gridEl.innerHTML = '';
+    teamList = teams || [];
 
     if (!teams || teams.length === 0) {
+      sortBarEl.style.display = 'none';
       emptyEl.style.display = 'block';
       countEl.textContent = '共 0 支战队';
       return;
     }
 
+    sortBarEl.style.display = '';
     countEl.textContent = '共 ' + teams.length + ' 支战队';
 
+    var sorted = sortTeams(teams, mode || currentSort);
     var fragment = document.createDocumentFragment();
-    teams.forEach(function (team, idx) {
-      fragment.appendChild(buildCard(team, idx + 1));
+    sorted.forEach(function (team, idx) {
+      var displayRank = (mode || currentSort) === 'point' && team.rank
+        ? team.rank
+        : idx + 1;
+      fragment.appendChild(buildCard(team, displayRank));
     });
     gridEl.appendChild(fragment);
   }
+
+  sortPoint.addEventListener('click', function () {
+    if (currentSort === 'point') return;
+    currentSort = 'point';
+    sortPoint.classList.add('active');
+    sortAlpha.classList.remove('active');
+    render(teamList, 'point');
+  });
+
+  sortAlpha.addEventListener('click', function () {
+    if (currentSort === 'alpha') return;
+    currentSort = 'alpha';
+    sortAlpha.classList.add('active');
+    sortPoint.classList.remove('active');
+    render(teamList, 'alpha');
+  });
 
   /**
    * 显示错误状态
@@ -263,7 +372,7 @@
         return res.json();
       })
       .then(function (result) { return result.data; })
-      .then(render)
+      .then(function (data) { render(data, currentSort); })
       .catch(function (err) {
         console.error('战队数据加载失败:', err);
         showError();

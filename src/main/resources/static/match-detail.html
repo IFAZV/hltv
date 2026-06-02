@@ -85,19 +85,23 @@
         '<span class="md-status s' + m.status + '">' + esc(M.STATUS_LABEL[m.status] || '') + '</span>' +
       '</div>' +
       '<div class="md-scoreboard">' +
-        '<div class="md-team' + (t1Win ? ' winner' : '') + '">' +
-          '<img class="md-team-logo" src="' + esc(m.team1LogoUrl || '') + '" alt="" loading="lazy" onerror="this.style.display=\'none\'" />' +
-          '<a class="md-team-name" href="/hltv/team/' + m.tid1 + '">' + esc(m.team1Name) + '</a>' +
-          (t1Win ? '<span class="md-winner-tag">胜</span>' : '') +
+        '<div class="md-team-side md-team-side--1' + (t1Win ? ' winner' : '') + '">' +
+          '<img class="md-team-logo" src="' + esc(HLTV.resolveAssetUrl(m.team1LogoUrl || '')) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'" />' +
+          '<div class="md-team-block">' +
+            '<a class="md-team-name" href="/hltv/team/' + m.tid1 + '">' + esc(m.team1Name) + '</a>' +
+            (t1Win ? '<span class="md-winner-tag">胜</span>' : '') +
+          '</div>' +
         '</div>' +
         '<div class="md-score-center">' +
           '<div class="md-series-score">' + esc(M.seriesScoreText(m)) + '</div>' +
           '<div class="md-score-label">系列赛比分</div>' +
         '</div>' +
-        '<div class="md-team' + (t2Win ? ' winner' : '') + '">' +
-          '<img class="md-team-logo" src="' + esc(m.team2LogoUrl || '') + '" alt="" loading="lazy" onerror="this.style.display=\'none\'" />' +
-          '<a class="md-team-name" href="/hltv/team/' + m.tid2 + '">' + esc(m.team2Name) + '</a>' +
-          (t2Win ? '<span class="md-winner-tag">胜</span>' : '') +
+        '<div class="md-team-side md-team-side--2' + (t2Win ? ' winner' : '') + '">' +
+          '<div class="md-team-block">' +
+            '<a class="md-team-name" href="/hltv/team/' + m.tid2 + '">' + esc(m.team2Name) + '</a>' +
+            (t2Win ? '<span class="md-winner-tag">胜</span>' : '') +
+          '</div>' +
+          '<img class="md-team-logo" src="' + esc(HLTV.resolveAssetUrl(m.team2LogoUrl || '')) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'" />' +
         '</div>' +
       '</div>';
   }

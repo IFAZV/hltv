@@ -13,7 +13,7 @@
 
   /* 首页选手排名（布局对齐 player.html） */
   .index-player-rankings .table-container {
-    overflow-x: auto;
+    overflow-x: hidden;
   }
   .index-player-rankings .player-table {
     width: 100%;
@@ -35,12 +35,11 @@
     letter-spacing: 0.5px;
   }
   .index-player-rankings .player-table tbody tr {
-    transition: background 0.2s, transform 0.2s;
+    transition: background 0.2s;
     cursor: pointer;
   }
   .index-player-rankings .player-table tbody tr:hover {
     background: rgba(0,0,0,0.03);
-    transform: translateX(3px);
   }
   .index-player-rankings .player-table tbody tr:last-child td {
     border-bottom: none;
@@ -64,16 +63,18 @@
   .index-player-rankings .player-avatar {
     width: 44px;
     height: 44px;
-    border-radius: 8px;
+    border-radius: 0;
     object-fit: cover;
-    border: 2px solid #fff;
-    box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+    object-position: top center;
+    border: none;
+    box-shadow: none;
+    background: transparent;
     flex-shrink: 0;
   }
   .index-player-rankings .player-avatar-placeholder {
     width: 44px;
     height: 44px;
-    border-radius: 8px;
+    border-radius: 0;
     background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
     display: flex;
     align-items: center;
@@ -134,91 +135,29 @@
 
   <!-- 近期比赛 -->
   <section class="matches fade">
-    <h2 class="section-title">近期比赛</h2>
-    <div class="matches-grid">
-      <div class="match-card frosted">
-        <div class="match-header">
-          <span>IEM 科隆 2023</span>
-          <span>BO3</span>
-        </div>
-        <div class="teams">
-          <div class="team">
-            <img src="https://img-cdn.hltv.org/team/logo/4608-nGSUzWby2cG8WnJCzD6l4H.png?ixlib=java-2.1.0&s=3f4b5e0e3f0b5b5e5e5e5e5e5e5e5e5e" alt="Natus Vincere" class="team-logo">
-            <div class="team-name">Natus Vincere</div>
-          </div>
-          <div class="vs">VS</div>
-          <div class="team">
-            <img src="https://img-cdn.hltv.org/team/logo/4869-jj6x5N2Hw6wT3pKJ3q3q3q.png?ixlib=java-2.1.0&s=3f4b5e0e3f0b5b5e5e5e5e5e5e5e5e5e" alt="FaZe Clan" class="team-logo">
-            <div class="team-name">FaZe Clan</div>
-          </div>
-        </div>
-        <div class="score">
-          <div class="team-score">2</div>
-          <div class="team-score">1</div>
-        </div>
-        <div class="match-footer">
-          <span>决赛</span>
-          <span>2023-07-30</span>
-        </div>
-      </div>
-      
-      <div class="match-card frosted">
-        <div class="match-header">
-          <span>BLAST Premier 春季决赛</span>
-          <span>BO3</span>
-        </div>
-        <div class="teams">
-          <div class="team">
-            <img src="https://img-cdn.hltv.org/team/logo/5752-5hD5Q5Q5Q5Q5Q5Q5Q5Q5Q5.png?ixlib=java-2.1.0&s=3f4b5e0e3f0b5b5e5e5e5e5e5e5e5e5e" alt="Team Vitality" class="team-logo">
-            <div class="team-name">Team Vitality</div>
-          </div>
-          <div class="vs">VS</div>
-          <div class="team">
-            <img src="https://img-cdn.hltv.org/team/logo/8297-5hD5Q5Q5Q5Q5Q5Q5Q5Q5Q5.png?ixlib=java-2.1.0&s=3f4b5e0e3f0b5b5e5e5e5e5e5e5e5e5e" alt="G2 Esports" class="team-logo">
-            <div class="team-name">G2 Esports</div>
-          </div>
-        </div>
-        <div class="score">
-          <div class="team-score">2</div>
-          <div class="team-score">0</div>
-        </div>
-        <div class="match-footer">
-          <span>半决赛</span>
-          <span>2023-06-18</span>
-        </div>
-      </div>
-      
-      <div class="match-card frosted">
-        <div class="match-header">
-          <span>IEM 达拉斯 2023</span>
-          <span>BO3</span>
-        </div>
-        <div class="teams">
-          <div class="team">
-            <img src="https://img-cdn.hltv.org/team/logo/9565-jj6x5N2Hw6wT3pKJ3q3q3q.png?ixlib=java-2.1.0&s=3f4b5e0e3f0b5b5e5e5e5e5e5e5e5e5e" alt="ENCE" class="team-logo">
-            <div class="team-name">ENCE</div>
-          </div>
-          <div class="vs">VS</div>
-          <div class="team">
-            <img src="https://img-cdn.hltv.org/team/logo/6665-5hD5Q5Q5Q5Q5Q5Q5Q5Q5Q5.png?ixlib=java-2.1.0&s=3f4b5e0e3f0b5b5e5e5e5e5e5e5e5e5e" alt="MOUZ" class="team-logo">
-            <div class="team-name">MOUZ</div>
-          </div>
-        </div>
-        <div class="score">
-          <div class="team-score">1</div>
-          <div class="team-score">2</div>
-        </div>
-        <div class="match-footer">
-          <span>四分之一决赛</span>
-          <span>2023-05-28</span>
-        </div>
-      </div>
+    <div class="section-head">
+      <h2 class="section-title">近期比赛</h2>
+      <a href="/hltv/tournament" class="section-more-btn">查看全部 →</a>
     </div>
+
+    <div id="recent-matches-loading" class="status-message fade">
+      <div class="spinner"></div>
+      <div>正在加载比赛数据...</div>
+    </div>
+
+    <div id="recent-matches-error" class="status-message error fade" style="display:none;"></div>
+
+    <div id="recent-matches-empty" class="status-message fade" style="display:none;"></div>
+
+    <div class="matches-grid" id="recent-matches-grid" style="display:none;"></div>
   </section>
 
   <!-- 战队排名 -->
   <section class="team-rankings fade">
-    <h2 class="section-title">战队排名</h2>
+    <div class="section-head">
+      <h2 class="section-title">战队排名</h2>
+      <a href="/hltv/team" class="section-more-btn">查看全部 →</a>
+    </div>
 
     <!-- 加载状态 -->
     <div id="rank-loading" style="text-align:center;padding:30px;color:#7f8c8d;">
@@ -253,7 +192,10 @@
 
   <!-- 选手排名 -->
   <section class="player-stats index-player-rankings fade">
-    <h2 class="section-title">选手排名</h2>
+    <div class="section-head">
+      <h2 class="section-title">选手排名</h2>
+      <a href="/hltv/player" class="section-more-btn">查看全部 →</a>
+    </div>
 
     <div id="player-rank-loading" class="status-message fade">
       <div class="spinner"></div>
@@ -283,14 +225,66 @@
 <footer id="site-footer"></footer>
 
 <script src="js/components.js"></script>
+<script src="js/matches-common.js"></script>
 <script>
 (function () {
   'use strict';
 
-  HLTV.renderHeader('home');
-  HLTV.renderFooter();
+  HLTV.initPage('home');
+
+  var MATCHES_API = '/hltv/api/matches/list';
+  var RECENT_LIMIT = 3;
+
+  var matchLoadingEl = document.getElementById('recent-matches-loading');
+  var matchErrorEl   = document.getElementById('recent-matches-error');
+  var matchEmptyEl   = document.getElementById('recent-matches-empty');
+  var matchGridEl    = document.getElementById('recent-matches-grid');
+  var esc = HLTV.escapeHtml;
+
+  function renderRecentMatches(matches) {
+    matchLoadingEl.style.display = 'none';
+    matchErrorEl.style.display = 'none';
+    matchEmptyEl.style.display = 'none';
+
+    if (!matches || !matches.length) {
+      HLTV.createEmpty(matchEmptyEl, '暂无比赛数据');
+      return;
+    }
+
+    matchGridEl.style.display = '';
+    HLTV_MATCH.renderIndexMatchGrid(matchGridEl, matches, RECENT_LIMIT, esc);
+  }
+
+  function showMatchError(msg) {
+    matchLoadingEl.style.display = 'none';
+    matchGridEl.style.display = 'none';
+    matchEmptyEl.style.display = 'none';
+    HLTV.createError(matchErrorEl, msg || '比赛数据加载失败');
+  }
+
+  fetch(MATCHES_API)
+    .then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    })
+    .then(function (body) {
+      if (!body.success || body.msg) {
+        throw new Error(body.msg || '加载失败');
+      }
+      return body.data;
+    })
+    .then(renderRecentMatches)
+    .catch(function (err) {
+      console.error('比赛数据加载失败:', err);
+      showMatchError();
+    });
+})();
+
+(function () {
+  'use strict';
 
   var API_URL = '/hltv/api/team/list';
+  var TEAM_TOP_N = 20;
 
   var loadingEl = document.getElementById('rank-loading');
   var errorEl   = document.getElementById('rank-error');
@@ -334,7 +328,7 @@
     wrapperEl.style.display = '';
 
     var html = '';
-    teams.forEach(function (team, idx) {
+    teams.slice(0, TEAM_TOP_N).forEach(function (team, idx) {
       var rank = idx + 1;
       html += '<tr data-tid="' + team.tid + '">' +
         '<td class="rank' + rankClass(rank) + '">' + rank + '</td>' +
@@ -420,7 +414,7 @@
 
       var avatarHtml;
       if (view.avatar) {
-        avatarHtml = '<img class="player-avatar" src="' + esc(view.avatar) + '" alt="' + esc(view.nick) + '" loading="lazy" onerror="var ph=document.createElement(\'div\');ph.className=\'player-avatar-placeholder\';ph.textContent=this.alt.charAt(0).toUpperCase();this.replaceWith(ph);" />';
+        avatarHtml = '<img class="player-avatar" src="' + esc(HLTV.resolveAssetUrl(view.avatar)) + '" alt="' + esc(view.nick) + '" loading="lazy" onerror="var ph=document.createElement(\'div\');ph.className=\'player-avatar-placeholder\';ph.textContent=this.alt.charAt(0).toUpperCase();this.replaceWith(ph);" />';
       } else {
         avatarHtml = '<div class="player-avatar-placeholder">' + esc(view.nick.charAt(0).toUpperCase()) + '</div>';
       }

@@ -30,6 +30,13 @@
         order by match_time desc
     </select>
 
+    <select id="selectMatchesByTid" resultType="Matches">
+        select <include refid="selectFields"></include>
+        from [matches]
+        where tid1 = #{tid} or tid2 = #{tid}
+        order by match_time desc
+    </select>
+
     <select id="selectMatchByMatchId" resultType="Matches">
         select <include refid="selectFields"></include>
         from [matches]

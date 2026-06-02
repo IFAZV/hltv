@@ -5,9 +5,13 @@ import me.zzyrdcwh.hltv.service.PlayerService;
 import me.zzyrdcwh.hltv.service.TeamService;
 import me.zzyrdcwh.hltv.vo.PlayerVO;
 import me.zzyrdcwh.hltv.vo.TeamDetailVO;
+import me.zzyrdcwh.hltv.vo.TeamMatchEntryVO;
 import me.zzyrdcwh.hltv.vo.TeamVO;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
@@ -35,11 +39,22 @@ public class TeamController {
      */
     @GetMapping("/{tid}/players")
     public Result<List<PlayerVO>> players(@PathVariable int tid) {
-        if (teamService.getTeamById(tid) == null) {
+        if (!teamService.exists(tid)) {
             return Result.fail("战队不存在");
         }
         List<PlayerVO> players = playerService.getPlayersByTid(tid);
         return Result.success(players);
+    }
+
+    /**
+     * 获取战队比赛记录（战队视角，按时间降序）
+     */
+    @GetMapping("/{tid}/matches")
+    public Result<List<TeamMatchEntryVO>> matches(@PathVariable int tid) {
+        if (!teamService.exists(tid)) {
+            return Result.fail("战队不存在");
+        }
+        return Result.success(teamService.getTeamMatches(tid));
     }
 
     /**

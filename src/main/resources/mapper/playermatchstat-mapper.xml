@@ -20,6 +20,40 @@
         order by stat_id, rating desc
     </select>
 
+    <resultMap id="PlayerRecentMapRowMap" type="PlayerRecentMapRow">
+        <result column="matchId" property="matchId"/>
+        <result column="mapName" property="mapName"/>
+        <result column="tournamentName" property="tournamentName"/>
+        <result column="matchTime" property="matchTime"/>
+        <result column="rating" property="rating"/>
+        <result column="kill_count" property="kill"/>
+        <result column="death" property="death"/>
+        <result column="kast" property="kast"/>
+        <result column="adr" property="adr"/>
+        <result column="won" property="won"/>
+    </resultMap>
+
+    <select id="selectRecentMapStatsByPid" resultMap="PlayerRecentMapRowMap">
+        select
+            pms.match_id AS matchId,
+            ms.map_name AS mapName,
+            t.tournament_name AS tournamentName,
+            m.match_time AS matchTime,
+            pms.rating AS rating,
+            pms.[kill] AS kill_count,
+            pms.death AS death,
+            pms.kast AS kast,
+            pms.adr AS adr,
+            CASE WHEN ms.winning_tid = p.tid THEN 1 ELSE 0 END AS won
+        from player_match_stat pms
+        inner join match_stat ms on pms.stat_id = ms.stat_id
+        inner join [matches] m on pms.match_id = m.match_id
+        inner join tournament t on m.tournament_id = t.tournament_id
+        inner join player p on pms.pid = p.pid
+        where pms.pid = #{pid}
+        order by m.match_time desc, ms.stat_id desc
+    </select>
+
     <select id="selsctPlayerMatchStatByPlayerMatchStatId" resultType="PlayerMatchStat">
         select <include refid="selectFields"/>
         from player_match_stat

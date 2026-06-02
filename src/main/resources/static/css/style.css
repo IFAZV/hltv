@@ -100,6 +100,16 @@ header h1 {
   font-weight: 600;
 }
 
+header .site-brand {
+  text-decoration: none;
+  color: inherit;
+  transition: opacity 0.2s;
+}
+
+header .site-brand:hover {
+  opacity: 0.85;
+}
+
 nav ul {
   display: flex;
   list-style: none;
@@ -173,6 +183,40 @@ nav a.active::after {
   border-radius: 2px;
 }
 
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 25px;
+  flex-wrap: wrap;
+}
+
+.section-head .section-title {
+  margin-bottom: 0;
+}
+
+.section-more-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-accent-primary);
+  text-decoration: none;
+  background: rgba(255, 107, 107, 0.08);
+  border: 1px solid rgba(255, 107, 107, 0.22);
+  transition: background 0.2s, transform 0.2s;
+  white-space: nowrap;
+}
+
+.section-more-btn:hover {
+  background: rgba(255, 107, 107, 0.15);
+  transform: translateX(2px);
+}
+
 /* === 近期比赛 === */
 .matches {
   margin-bottom: 60px;
@@ -230,6 +274,36 @@ nav a.active::after {
   text-align: center;
 }
 
+.match-score-center {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #000;
+  flex-shrink: 0;
+  min-width: 72px;
+  text-align: center;
+  align-self: center;
+}
+
+.match-stage-row {
+  text-align: center;
+  margin-top: 12px;
+}
+
+.matches .stage-tag {
+  background: rgba(155, 89, 182, 0.12);
+  color: #8e44ad;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  display: inline-block;
+}
+
+.matches .stage-tag.playoff {
+  background: rgba(231, 76, 60, 0.1);
+  color: #c0392b;
+}
+
 .vs {
   font-weight: 700;
   color: var(--color-light);
@@ -238,7 +312,8 @@ nav a.active::after {
 .score {
   display: flex;
   justify-content: center;
-  gap: 20px;
+  align-items: center;
+  gap: 8px;
   margin-top: 10px;
 }
 
@@ -249,7 +324,7 @@ nav a.active::after {
 
 .match-footer {
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
   margin-top: 15px;
   font-size: 0.85rem;
   color: var(--color-light);
@@ -594,6 +669,18 @@ nav a.active::after {
   margin-bottom: 10px;
 }
 
+.player-card .player-avatar-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+  color: #fff;
+  font-weight: 700;
+  font-size: 1.4rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
 .player-card .player-name {
   font-weight: 600;
   font-size: 1rem;
@@ -631,6 +718,11 @@ nav a.active::after {
   font-weight: 700;
   background: linear-gradient(135deg, rgba(78,205,196,0.15), rgba(78,205,196,0.05));
   color: var(--color-accent-secondary);
+}
+
+.player-card .rating-highlight.elite {
+  background: linear-gradient(135deg, rgba(255,107,107,0.18), rgba(255,107,107,0.05));
+  color: var(--color-accent-primary);
 }
 
 /* --- 近期战绩 --- */
@@ -689,10 +781,8 @@ nav a.active::after {
   gap: 6px;
 }
 
-.match-row .match-opponent .opp-logo {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
+.match-row .match-opponent .team-logo-tiny {
+  flex-shrink: 0;
 }
 
 .match-row .match-result-score {
@@ -860,6 +950,11 @@ footer {
   font-size: 0.9rem;
   border-top: 1px solid #e0e0e0;
   margin-top: 40px;
+}
+footer .footer-dev {
+  margin-top: 8px;
+  font-size: 0.85rem;
+  opacity: 0.9;
 }
 
 /* === 响应式设计 === */

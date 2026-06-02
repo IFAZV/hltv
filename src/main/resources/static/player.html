@@ -138,23 +138,24 @@
     min-width: 160px;
   }
   .player-avatar {
-    width: 44px;
-    height: 44px;
-    border-radius: 8px;
+    width: 64px;
+    height: 64px;
+    border-radius: 0;
     object-fit: cover;
-    border: 2px solid #fff;
-    box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+    object-position: top center;
+    border: none;
+    box-shadow: none;
     flex-shrink: 0;
   }
   .player-avatar-placeholder {
-    width: 44px;
-    height: 44px;
-    border-radius: 8px;
+    width: 64px;
+    height: 64px;
+    border-radius: 0;
     background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.1em;
+    font-size: 1.2em;
     font-weight: 700;
     color: #fff;
     flex-shrink: 0;
@@ -205,8 +206,8 @@
     }
     .player-avatar,
     .player-avatar-placeholder {
-      width: 36px;
-      height: 36px;
+      width: 52px;
+      height: 52px;
     }
     .player-nick {
       font-size: 0.9em;
@@ -246,7 +247,7 @@
       选手排名
       <span class="count-badge" id="player-count">0</span>
     </div>
-    <div class="page-subtitle">基于近期赛事表现的 Rating 排名 · 数据每周更新</div>
+    <div class="page-subtitle">基于近期赛事表现的 Rating 排名</div>
   </section>
 
   <!-- 排序切换 -->
@@ -301,8 +302,7 @@
   /* ================================================================
    * 注入共用组件
    * ================================================================ */
-  HLTV.renderHeader('player');
-  HLTV.renderFooter();
+  HLTV.initPage('player');
 
   /* ================================================================
    * API 与 Mock（联调时 USE_MOCK = false）
@@ -372,8 +372,8 @@
       nick: vo.pname,
       team: vo.tname || '',
       rating: vo.playerRating,
-      avatar: vo.photoUrl || '',
-      logoUrl: vo.logoUrl || ''
+      avatar: vo.photoUrl ? HLTV.resolveAssetUrl(vo.photoUrl) : '',
+      logoUrl: vo.logoUrl ? HLTV.resolveAssetUrl(vo.logoUrl) : ''
     };
   }
 

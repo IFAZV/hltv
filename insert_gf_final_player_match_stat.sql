@@ -78,6 +78,7 @@ IF NOT EXISTS (SELECT 1 FROM player WHERE pname = N'broky')
 -- 归属校正（若选手已存在但 tid 不对）
 UPDATE player SET tid = @tid_vit  WHERE pname IN (N'mezii', N'ropz', N'flameZ', N'ZywOo', N'apEX');
 UPDATE player SET tid = @tid_faze WHERE pname IN (N'karrigan', N'Twistzz', N'jcobbb', N'frozen', N'broky');
+UPDATE player SET country = N'United Kingdom' WHERE pname = N'mezii';
 
 -- ── 2) 清空该场已有选手小局 ──
 DELETE pms

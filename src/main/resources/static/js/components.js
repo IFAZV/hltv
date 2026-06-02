@@ -17,7 +17,10 @@
   ];
 
   /* ================================================================
-   * 注入 Header
+   * 页面壳层（Header + Footer）
+   * 各页 HTML 占位：<header id="site-header"></header>
+   *                    <footer id="site-footer"></footer>
+   * 引入本文件后调用 HLTV.initPage('home'|'team'|...) 即可。
    * ================================================================ */
   function renderHeader(activeKey) {
     var header = document.getElementById('site-header');
@@ -30,7 +33,7 @@
     });
 
     header.innerHTML =
-      '<h1 class="gradient-text">CS 赛事数据</h1>' +
+      '<h1><a href="/hltv/" class="site-brand gradient-text">CS 赛事数据</a></h1>' +
       '<nav><ul>' + navHtml + '</ul></nav>';
     header.className = 'fade';
   }
@@ -41,7 +44,14 @@
   function renderFooter() {
     var footer = document.getElementById('site-footer');
     if (!footer) return;
-    footer.innerHTML = '<p>CS 赛事数据展示 &copy; 2023 - 数据仅供参考</p>';
+    footer.innerHTML =
+      '<p>CS 赛事数据展示 &copy; 2026 - 数据仅供参考</p>' +
+      '<p class="footer-dev">lmx开发</p>';
+  }
+
+  function initPage(activeKey) {
+    renderHeader(activeKey);
+    renderFooter();
   }
 
   /* ================================================================
@@ -119,10 +129,31 @@
     return '<span class="team-logo-tiny-placeholder">' + escapeHtml(teamName.charAt(0).toUpperCase()) + '</span>';
   }
 
+  /** 静态资源路径 → 站点绝对路径（避免 SPA 子路径下相对路径错位） */
+  function resolveAssetUrl(path) {
+    if (!path) return '';
+    if (/^https?:\/\//i.test(path)) return path;
+    if (path.charAt(0) === '/') return path;
+    return '/hltv/' + path.replace(/^\//, '');
+  }
+
+  function buildPlayerAvatarHtml(photoUrl, name, className) {
+    className = className || 'player-avatar';
+    var initial = (name || '?').charAt(0).toUpperCase();
+    var src = resolveAssetUrl(photoUrl);
+    if (src) {
+      return '<img class="' + className + '" src="' + escapeHtml(src) + '" alt="' + escapeHtml(name || '') + '" loading="lazy" ' +
+        'onerror="var ph=document.createElement(\'div\');ph.className=\'' + className + ' player-avatar-fallback\';' +
+        'ph.textContent=(this.alt||\'?\').charAt(0).toUpperCase();this.replaceWith(ph);" />';
+    }
+    return '<div class="' + className + ' player-avatar-fallback">' + escapeHtml(initial) + '</div>';
+  }
+
   /* ================================================================
    * 导出
    * ================================================================ */
   global.HLTV = {
+    initPage: initPage,
     renderHeader: renderHeader,
     renderFooter: renderFooter,
     escapeHtml: escapeHtml,
@@ -132,6 +163,8 @@
     createEmpty: createEmpty,
     getTeamLogoUrl: getTeamLogoUrl,
     buildTeamLogoHtml: buildTeamLogoHtml,
+    resolveAssetUrl: resolveAssetUrl,
+    buildPlayerAvatarHtml: buildPlayerAvatarHtml,
     NAV_ITEMS: NAV_ITEMS
   };
 

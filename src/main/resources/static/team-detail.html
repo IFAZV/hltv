@@ -68,22 +68,55 @@
     color: #95a5a6;
     font-size: 0.9em;
   }
+
+  /* 队员阵容：5 列竖版卡片，无框方形大图 */
+  .roster-section .roster-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+  }
+  @media (max-width: 1100px) {
+    .roster-section .roster-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    .roster-section .roster-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .roster-section .player-card {
+    padding: 0;
+    overflow: hidden;
+    border-radius: 12px;
+    text-align: center;
+  }
+  .roster-section .player-card .player-avatar,
+  .roster-section .player-card .player-avatar-fallback {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    margin: 0;
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+    object-fit: cover;
+    object-position: top center;
+    font-size: 2.4rem;
+  }
+  .roster-section .player-card .player-name {
+    margin: 10px 10px 2px;
+  }
+  .roster-section .player-card .player-role {
+    margin: 0 10px 8px;
+  }
+  .roster-section .player-card .rating-highlight {
+    margin: 0 10px 12px;
+  }
+  .roster-section .player-card .rating-highlight.elite {
+    background: linear-gradient(135deg, rgba(255, 107, 107, 0.18), rgba(255, 107, 107, 0.06));
+    color: #ff6b6b;
+  }
 </style>
 </head>
 <body>
 
-<header class="fade">
-  <h1 class="gradient-text">CS 赛事数据</h1>
-  <nav>
-    <ul>
-      <li><a href="/hltv/">首页</a></li>
-      <li><a href="#">比赛</a></li>
-      <li><a href="/hltv/team" class="active">战队</a></li>
-      <li><a href="/hltv/player">选手</a></li>
-      <li><a href="#">赛事</a></li>
-    </ul>
-  </nav>
-</header>
+<header id="site-header"></header>
 
 <div class="container">
 
@@ -119,7 +152,7 @@
     <div class="stat-card frosted">
       <div class="stat-icon">📈</div>
       <div class="stat-value win">--</div>
-      <div class="stat-label">近期胜率 (近3个月)</div>
+      <div class="stat-label">胜率</div>
     </div>
     <div class="stat-card frosted">
       <div class="stat-icon">⚔️</div>
@@ -153,16 +186,16 @@
       </section>
 
       <!-- 近期战绩 -->
-      <section class="recent-matches-section placeholder-section fade">
+      <section class="recent-matches-section fade">
         <h2 class="section-title">近期战绩</h2>
         <div class="match-tabs">
-          <button class="match-tab active">全部</button>
-          <button class="match-tab">胜场</button>
-          <button class="match-tab">败场</button>
+          <button class="match-tab active" data-filter="all">全部</button>
+          <button class="match-tab" data-filter="win">胜场</button>
+          <button class="match-tab" data-filter="loss">败场</button>
         </div>
-        <div class="frosted placeholder-card" style="padding:30px;">
-          <div>比赛记录接口开发中...</div>
-        </div>
+        <div id="matches-loading" class="frosted placeholder-card" style="padding:24px;text-align:center;">加载比赛记录中...</div>
+        <div id="matches-empty" class="frosted placeholder-card" style="display:none;padding:24px;text-align:center;">暂无比赛记录</div>
+        <div id="matches-list" style="display:none;"></div>
       </section>
 
     </div>
@@ -171,19 +204,19 @@
     <div class="team-col">
 
       <!-- 地图表现 -->
-      <section class="map-performance-section placeholder-section fade">
+      <section class="map-performance-section fade">
         <h2 class="section-title">地图表现</h2>
-        <div class="frosted placeholder-card" style="padding:30px;">
-          <div>地图数据接口开发中...</div>
-        </div>
+        <div id="maps-loading" class="frosted placeholder-card" style="padding:24px;text-align:center;">加载地图数据中...</div>
+        <div id="maps-empty" class="frosted placeholder-card" style="display:none;padding:24px;text-align:center;">暂无地图数据</div>
+        <div id="maps-list" class="frosted" style="display:none;padding:18px 20px;"></div>
       </section>
 
       <!-- 荣誉成就 -->
-      <section class="achievements-section placeholder-section fade">
+      <section class="achievements-section fade">
         <h2 class="section-title">荣誉成就</h2>
-        <div class="frosted placeholder-card" style="padding:30px;">
-          <div>荣誉数据接口开发中...</div>
-        </div>
+        <div id="achievements-loading" class="frosted placeholder-card" style="padding:24px;text-align:center;">加载荣誉数据中...</div>
+        <div id="achievements-empty" class="frosted placeholder-card" style="display:none;padding:24px;text-align:center;">暂无荣誉记录</div>
+        <ul id="achievements-list" class="achievement-list frosted" style="display:none;padding:16px 20px;"></ul>
       </section>
 
     </div>
@@ -192,15 +225,23 @@
 
 </div>
 
-<footer>
-  <p>CS 赛事数据展示 &copy; 2023 - 数据仅供参考</p>
-</footer>
+<footer id="site-footer"></footer>
 
+<script src="js/components.js"></script>
+<script src="js/main.js"></script>
 <script>
 (function () {
   'use strict';
 
+  HLTV.initPage('team');
+
   var API_BASE = '/hltv/api/team';
+  var esc = HLTV.escapeHtml;
+
+  var STAGE_LABELS = {
+    S1: 'Stage 1', S2: 'Stage 2', S3: 'Stage 3',
+    QF: '四分之一决赛', SF: '半决赛', GF: '总决赛'
+  };
 
   var loadingEl   = document.getElementById('loading');
   var errorEl     = document.getElementById('error');
@@ -217,34 +258,204 @@
   var rosterEmptyEl      = document.getElementById('roster-empty');
   var rosterGridEl       = document.getElementById('roster-grid');
 
-  /**
-   * 从 URL pathname 提取战队 ID
-   * 例如 /hltv/team/5 → 5
-   */
+  var matchesLoadingEl   = document.getElementById('matches-loading');
+  var matchesEmptyEl     = document.getElementById('matches-empty');
+  var matchesListEl      = document.getElementById('matches-list');
+  var mapsLoadingEl      = document.getElementById('maps-loading');
+  var mapsEmptyEl        = document.getElementById('maps-empty');
+  var mapsListEl         = document.getElementById('maps-list');
+  var achievementsLoadingEl = document.getElementById('achievements-loading');
+  var achievementsEmptyEl   = document.getElementById('achievements-empty');
+  var achievementsListEl    = document.getElementById('achievements-list');
+
+  var statCards = statsBarEl.querySelectorAll('.stat-card');
+  var allMatches = [];
+
   function getTeamId() {
     var parts = window.location.pathname.replace(/\/+$/, '').split('/');
     var id = parseInt(parts[parts.length - 1], 10);
     return isNaN(id) ? null : id;
   }
 
-  /**
-   * HTML 转义
-   */
-  function escapeHtml(str) {
-    var div = document.createElement('div');
-    div.appendChild(document.createTextNode(str));
-    return div.innerHTML;
+  function formatDate(value) {
+    if (!value) return '—';
+    return String(value).substring(0, 10);
   }
 
-  /**
-   * 渲染战队横幅及内容区
-   */
+  function formatDateTime(value) {
+    if (!value) return '—';
+    var s = String(value).replace('T', ' ');
+    return s.length >= 16 ? s.substring(0, 16) : s.substring(0, 10);
+  }
+
+  function stageLabel(code) {
+    return STAGE_LABELS[code] || code || '—';
+  }
+
+  function renderStats(stats) {
+    if (!stats || !statCards.length) return;
+    var winRateEl = statCards[0].querySelector('.stat-value');
+    var totalEl = statCards[1].querySelector('.stat-value');
+    var mapWinsEl = statCards[2].querySelector('.stat-value');
+    var formEl = statCards[3].querySelector('.stat-value');
+
+    winRateEl.textContent = stats.recentWinRate != null ? stats.recentWinRate + '%' : '--';
+    winRateEl.className = 'stat-value win';
+    totalEl.textContent = String(stats.totalMatches != null ? stats.totalMatches : 0);
+    totalEl.className = 'stat-value accent';
+    mapWinsEl.textContent = String(stats.mapWins != null ? stats.mapWins : 0);
+    mapWinsEl.className = 'stat-value secondary';
+    formEl.textContent = stats.recentForm || '--';
+    formEl.className = 'stat-value accent';
+  }
+
+  function mapBarClass(winRate) {
+    if (winRate >= 60) return 'high';
+    if (winRate >= 40) return 'medium';
+    return 'low';
+  }
+
+  function renderMaps(maps) {
+    mapsLoadingEl.style.display = 'none';
+    if (!maps || !maps.length) {
+      mapsEmptyEl.style.display = 'block';
+      mapsListEl.style.display = 'none';
+      return;
+    }
+    mapsEmptyEl.style.display = 'none';
+    mapsListEl.innerHTML = maps.map(function (m) {
+      var cls = mapBarClass(m.winRate || 0);
+      return '<div class="map-item">' +
+        '<div class="map-header">' +
+          '<span class="map-name">' + esc(m.mapName) + '</span>' +
+          '<span class="map-stats">' + m.wins + ' 胜 / ' + m.played + ' 场 · ' + (m.winRate || 0) + '%</span>' +
+        '</div>' +
+        '<div class="map-bar-bg">' +
+          '<div class="map-bar-fill ' + cls + '" style="width:' + (m.winRate || 0) + '%;"></div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+    mapsListEl.style.display = 'block';
+    if (typeof observeMapBars === 'function') {
+      observeMapBars();
+    }
+  }
+
+  function achievementIconClass(placement) {
+    if (placement === 'CH') return 'trophy-icon gold';
+    if (placement === 'RU') return 'trophy-icon silver';
+    if (placement === 'SF') return 'trophy-icon bronze';
+    return 'trophy-icon';
+  }
+
+  function achievementPlacementClass(placement) {
+    if (placement === 'CH') return 'ach-placement first';
+    if (placement === 'RU') return 'ach-placement second';
+    if (placement === 'SF') return 'ach-placement third';
+    return 'ach-placement';
+  }
+
+  function renderAchievements(items) {
+    achievementsLoadingEl.style.display = 'none';
+    if (!items || !items.length) {
+      achievementsEmptyEl.style.display = 'block';
+      achievementsListEl.style.display = 'none';
+      return;
+    }
+    achievementsEmptyEl.style.display = 'none';
+    achievementsListEl.innerHTML = items.map(function (a) {
+      var dateText = formatDate(a.endTime || a.startTime);
+      return '<li class="achievement-item">' +
+        '<div class="' + achievementIconClass(a.placement) + '">🏆</div>' +
+        '<div class="achievement-info">' +
+          '<div class="ach-event">' + esc(a.tournamentName || '未知赛事') + '</div>' +
+          '<div class="ach-date">' + esc(dateText) + '</div>' +
+          '<span class="' + achievementPlacementClass(a.placement) + '">' + esc(a.placementLabel || a.placement) + '</span>' +
+        '</div>' +
+      '</li>';
+    }).join('');
+    achievementsListEl.style.display = 'block';
+  }
+
+  function buildMatchRow(match) {
+    var indicatorClass = match.result === 'win' ? 'win' : (match.result === 'loss' ? 'loss' : 'draw');
+    var scoreClass = match.result === 'win' ? 'win-score' : 'loss-score';
+    var logoSrc = match.opponentLogoUrl ? HLTV.resolveAssetUrl(match.opponentLogoUrl) : '';
+    var logoHtml = logoSrc
+      ? '<img class="team-logo-tiny" src="' + esc(logoSrc) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'" />'
+      : '';
+    var scoreText = match.result === 'pending'
+      ? 'VS'
+      : '<span class="' + scoreClass + '">' + match.teamScore + '</span> : ' + match.opponentScore;
+
+    return '<div class="match-row" data-result="' + esc(match.result) + '" data-match-id="' + match.matchId + '">' +
+      '<div class="result-indicator ' + indicatorClass + '"></div>' +
+      '<div class="match-detail">' +
+        '<div class="match-event">' + esc(match.tournamentName || '未知赛事') + ' · ' + esc(stageLabel(match.matchStage)) + '</div>' +
+        '<div class="match-opponent"><span>vs</span>' + logoHtml + '<span>' + esc(match.opponentName || 'TBD') + '</span></div>' +
+      '</div>' +
+      '<div class="match-result-score">' + scoreText + '</div>' +
+      '<div class="match-date">' + esc(formatDateTime(match.matchTime)) + '</div>' +
+    '</div>';
+  }
+
+  function renderMatches(matches) {
+    matchesLoadingEl.style.display = 'none';
+    allMatches = matches || [];
+    if (!allMatches.length) {
+      matchesEmptyEl.style.display = 'block';
+      matchesListEl.style.display = 'none';
+      return;
+    }
+    matchesEmptyEl.style.display = 'none';
+    matchesListEl.innerHTML = allMatches.map(buildMatchRow).join('');
+    matchesListEl.style.display = 'block';
+    applyMatchFilter(getActiveMatchFilter());
+  }
+
+  function getActiveMatchFilter() {
+    var active = document.querySelector('.match-tab.active');
+    return active ? active.getAttribute('data-filter') : 'all';
+  }
+
+  function applyMatchFilter(filter) {
+    var rows = matchesListEl.querySelectorAll('.match-row');
+    rows.forEach(function (row) {
+      var result = row.getAttribute('data-result');
+      if (!filter || filter === 'all') {
+        row.style.display = 'flex';
+      } else {
+        row.style.display = result === filter ? 'flex' : 'none';
+      }
+    });
+  }
+
+  function bindMatchTabs() {
+    document.querySelectorAll('.match-tab').forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        document.querySelectorAll('.match-tab').forEach(function (t) { t.classList.remove('active'); });
+        tab.classList.add('active');
+        applyMatchFilter(tab.getAttribute('data-filter'));
+      });
+    });
+  }
+
+  function bindMatchRows() {
+    matchesListEl.addEventListener('click', function (e) {
+      var row = e.target.closest('.match-row');
+      if (!row) return;
+      var matchId = row.getAttribute('data-match-id');
+      if (matchId) {
+        window.location.href = '/hltv/matches/' + matchId;
+      }
+    });
+  }
+
   function render(team) {
     loadingEl.style.display = 'none';
 
     document.title = team.tname + ' - CS 赛事数据';
 
-    // 横幅 logo
     if (team.logoUrl) {
       bannerLogo.src = team.logoUrl;
       bannerLogo.alt = team.tname;
@@ -263,13 +474,19 @@
     };
 
     bannerName.textContent = team.tname;
-    bannerRank.innerHTML = '&#x1F3C6; 积分排名';
+    bannerRank.innerHTML = '&#x1F3C6; 世界排名 #' + (team.rank || '—');
     bannerPoints.innerHTML = '&#x1F4CA; ' + team.point + ' 分';
+
+    renderStats(team.stats);
+    renderMaps(team.maps);
+    renderAchievements(team.achievements);
 
     bannerEl.style.display = '';
     statsBarEl.style.display = '';
     contentEl.style.display = '';
+
     loadRoster(team.tid);
+    loadMatches(team.tid);
   }
 
   function formatRating(value) {
@@ -277,16 +494,13 @@
   }
 
   function buildPlayerCard(player) {
-    var initial = player.pname ? player.pname.charAt(0).toUpperCase() : '?';
-    var avatarHtml = player.photoUrl
-      ? '<img class="player-avatar" src="' + escapeHtml(player.photoUrl) + '" alt="' + escapeHtml(player.pname) + '">'
-      : '<div class="player-avatar" style="display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;font-weight:700;">' + escapeHtml(initial) + '</div>';
-    var country = player.country ? escapeHtml(player.country) : '未知地区';
+    var country = player.country ? esc(player.country) : '未知地区';
+    var ratingCls = player.playerRating >= 1.20 ? ' elite' : '';
     return '<a class="player-card frosted" href="/hltv/player/' + player.pid + '">' +
-      avatarHtml +
-      '<div class="player-name">' + escapeHtml(player.pname) + '</div>' +
+      HLTV.buildPlayerAvatarHtml(player.photoUrl, player.pname, 'player-avatar') +
+      '<div class="player-name">' + esc(player.pname) + '</div>' +
       '<div class="player-role">#' + player.rank + ' · ' + country + '</div>' +
-      '<div class="rating-highlight">Rating ' + formatRating(player.playerRating) + '</div>' +
+      '<div class="rating-highlight' + ratingCls + '">Rating ' + formatRating(player.playerRating) + '</div>' +
       '</a>';
   }
 
@@ -297,9 +511,32 @@
       rosterGridEl.style.display = 'none';
       return;
     }
+    players.sort(function (a, b) {
+      return (b.playerRating || 0) - (a.playerRating || 0);
+    });
     rosterEmptyEl.style.display = 'none';
     rosterGridEl.innerHTML = players.map(buildPlayerCard).join('');
     rosterGridEl.style.display = '';
+  }
+
+  function loadMatches(tid) {
+    fetch(API_BASE + '/' + tid + '/matches')
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (body) {
+        if (!body.success || body.msg) {
+          throw new Error(body.msg || '加载失败');
+        }
+        renderMatches(body.data);
+      })
+      .catch(function (err) {
+        console.error('比赛记录加载失败:', err);
+        matchesLoadingEl.style.display = 'none';
+        matchesEmptyEl.textContent = '比赛记录加载失败';
+        matchesEmptyEl.style.display = 'block';
+      });
   }
 
   function loadRoster(tid) {
@@ -332,9 +569,9 @@
     errorEl.style.display = 'block';
   }
 
-  /**
-   * 加载战队数据
-   */
+  bindMatchRows();
+  bindMatchTabs();
+
   function load() {
     var tid = getTeamId();
     if (tid === null) {
